@@ -39,3 +39,19 @@ def test_interpret_rejects_too_long_text() -> None:
 
 def test_interpret_requires_texto_field() -> None:
     assert client.post("/interpret", json={}).status_code == 422
+
+
+def test_cors_allows_local_frontend() -> None:
+    response = client.options(
+        "/interpret",
+        headers={"Origin": "http://localhost:5173", "Access-Control-Request-Method": "POST"},
+    )
+    assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
+
+
+def test_cors_rejects_unknown_origin() -> None:
+    response = client.options(
+        "/interpret",
+        headers={"Origin": "https://sitio-malicioso.com", "Access-Control-Request-Method": "POST"},
+    )
+    assert "access-control-allow-origin" not in response.headers

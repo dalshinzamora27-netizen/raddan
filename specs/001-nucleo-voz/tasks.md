@@ -13,11 +13,11 @@
 - [x] T-08 Endpoint `POST /interpret` con validación (RF-03)
 - [x] T-09 Pruebas unitarias y de integración
 
-## Frontend (pendiente: se hace al crear el proyecto React)
-- [ ] T-10 Módulo de reconocimiento continuo de voz (RF-01, CA-01.1, CA-01.3)
-- [ ] T-11 Detección de la palabra "Raddan" y ventana de 8 s (RF-02, HU-02)
-- [ ] T-12 Síntesis de voz y no escucharse a sí mismo (RF-04, CA-03.1, CA-03.3)
-- [ ] T-13 Pantalla de configuración inicial para el acompañante (CA-01.2)
-- [ ] T-14 Ejecutores de comandos del sistema (RF-05)
-- [ ] T-15 Contador de 3 comandos no entendidos (CA-05.2)
+## Frontend
+- [x] T-10 Módulo de reconocimiento continuo de voz (RF-01, CA-01.1, CA-01.3)
+- [x] T-11 Detección de la palabra "Raddan" y ventana de 8 s (RF-02, HU-02)
+- [x] T-12 Síntesis de voz y no escucharse a sí mismo (RF-04, CA-03.1, CA-03.3)
+- [x] T-13 Pantalla de configuración inicial para el acompañante (CA-01.2)
+- [x] T-14 Ejecutores de comandos del sistema (RF-05)
+- [x] T-15 Contador de 3 comandos no entendidos (CA-05.2)
 - [ ] T-16 Pruebas E2E con Playwright

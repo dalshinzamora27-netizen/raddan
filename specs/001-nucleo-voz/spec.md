@@ -133,6 +133,11 @@ Alineadas con las dimensiones de la variable "accesibilidad digital" del proyect
 
 - El reconocimiento de voz del navegador (Web Speech API) procesa el audio en servidores del proveedor
   del navegador. Se informa al usuario en la pantalla de configuración inicial.
+- Los navegadores pueden bloquear la voz sintetizada hasta que el usuario interactúe una vez con la
+  página (política de reproducción automática). Si ocurre, Raddan muestra un botón a pantalla completa
+  "Toca la pantalla una vez para activar la voz", pensado para el acompañante. Para un uso 100 % sin
+  manos, el acompañante puede crear un acceso directo de Chrome con la opción
+  `--autoplay-policy=no-user-gesture-required`.
 - Por seguridad, los navegadores no permiten que una página controle otros sitios web. Raddan actúa
   solo dentro de su propia página (ver "Trabajo futuro" en el informe: extensión de navegador).
 
