@@ -75,3 +75,10 @@ más general ("pon <lo que sea>").
 - `youtube/player.ts`: controla el reproductor oficial. Maneja el **"ducking"** (CA-08.2): al oír "Raddan"
   baja el volumen al 20 % y lo restaura después, sin perder el volumen que el usuario eligió.
 - Modo cine: una clase CSS que fija el reproductor a toda la ventana.
+- **Comandos con el video sonando** (hallazgo de la primera prueba con usuario): el reconocimiento del
+  navegador cierra una frase solo cuando hay silencio, y con un video sonando nunca lo hay. Solución:
+  1. Se usan resultados parciales (`interimResults`): "Raddan" se detecta mientras el usuario aún habla
+     y el ducking empieza en ese momento, no al final de la frase.
+  2. Si hay un video reproduciéndose y lo dicho tras "Raddan" no cambia durante 1,2 s, el comando se da
+     por terminado. Cuando llega la frase final del navegador, se descarta para no ejecutarla dos veces.
+  3. La pantalla muestra en vivo lo que Raddan está oyendo ("Oyendo…").

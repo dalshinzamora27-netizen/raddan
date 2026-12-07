@@ -41,13 +41,17 @@ export function isRecognitionSupported(): boolean {
 export type RecognizerError = 'permission' | 'network' | 'other'
 
 export interface RecognizerHandlers {
-  onPhrase: (phrase: string) => void
+  /** A finished phrase. `key` identifies the phrase, so a phrase handled early can be skipped here. */
+  onPhrase: (phrase: string, key: string) => void
+  /** The phrase as heard so far, while the user is still talking. */
+  onInterim: (phrase: string, key: string) => void
   onError: (error: RecognizerError) => void
 }
 
 export class VoiceRecognizer {
   private recognition: SpeechRecognitionLike | null = null
   private active = false
+  private session = 0 // result indexes start again from 0 on every restart
   private readonly handlers: RecognizerHandlers
 
   constructor(handlers: RecognizerHandlers) {
@@ -61,12 +65,14 @@ export class VoiceRecognizer {
     const recognition = new Recognition()
     recognition.lang = 'es-PE'
     recognition.continuous = true
-    recognition.interimResults = false
+    recognition.interimResults = true
 
     recognition.onresult = (event) => {
       for (let i = event.resultIndex; i < event.results.length; i++) {
         const result = event.results[i]
-        if (result.isFinal) this.handlers.onPhrase(result[0].transcript)
+        const key = `${this.session}-${i}`
+        if (result.isFinal) this.handlers.onPhrase(result[0].transcript, key)
+        else this.handlers.onInterim(result[0].transcript, key)
       }
     }
 
@@ -84,6 +90,7 @@ export class VoiceRecognizer {
     recognition.onend = () => {
       if (this.active) {
         try {
+          this.session++
           recognition.start()
         } catch {
           this.handlers.onError('other')

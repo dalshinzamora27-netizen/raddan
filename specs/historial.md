@@ -5,6 +5,7 @@
 
 | Fecha | Spec | Cambio solicitado | Archivos afectados | Commit / PR |
 |---|---|---|---|---|
+| 2026-12-07 | 002-youtube | Corrección tras prueba con usuario: los comandos no funcionaban con el video sonando. Detección de "Raddan" en resultados parciales, cierre del comando por estabilidad (1,2 s) y texto "Oyendo…" en vivo | specs/002-youtube/plan.md, frontend/src/voice/, frontend/src/hooks/useRaddan.ts, frontend/src/App.tsx | (este commit) |
 | 2026-12-07 | 002-youtube | Plan, tareas e implementación: servicio de medios (caché, STALE, cuota), intenciones de YouTube en el asistente y reproductor con ducking en el frontend | specs/002-youtube/plan.md, tasks.md, services/media/, services/assistant/app/domain/, frontend/src/, docker-compose.yml, .github/workflows/ci.yml | (este commit) |
 | 2026-12-07 | 002-youtube | "Pantalla completa" pasa a ser modo cine y se documentan las limitaciones del navegador (sección 6) | specs/002-youtube/spec.md | (este commit) |
 | 2026-12-07 | 001-nucleo-voz | Frontend del núcleo de voz (RF-01, RF-02, RF-04, RF-05, CA-05.2), CORS en el asistente y limitación de reproducción automática de voz en la sección 8 | specs/001-nucleo-voz/spec.md, tasks.md, frontend/, services/assistant/app/main.py, .github/workflows/ci.yml | (este commit) |

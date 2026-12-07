@@ -182,6 +182,11 @@ body {
   font-size: 1.6rem;
 }
 
+.heard.is-live {
+  color: var(--muted);
+  font-style: italic;
+}
+
 .reply {
   font-size: 2rem;
   font-weight: 600;

@@ -90,7 +90,7 @@ function Results({
 }
 
 export default function App() {
-  const { status, log, needsTap, awaitingCommand, youtube, playerContainer, start, unlock, playIndex } =
+  const { status, log, hearing, needsTap, awaitingCommand, youtube, playerContainer, start, unlock, playIndex } =
     useRaddan()
 
   if (status === 'unsupported') return <Unsupported />
@@ -118,9 +118,9 @@ export default function App() {
       </header>
 
       <section className={`exchange ${youtube.theater ? 'over-theater' : ''}`} aria-live="polite">
-        <p className="heard">
-          <span className="label">Escuché</span>
-          {lastUser ? `“${lastUser.text}”` : '…'}
+        <p className={`heard ${hearing ? 'is-live' : ''}`}>
+          <span className="label">{hearing ? 'Oyendo…' : 'Escuché'}</span>
+          {hearing ? `“${hearing}”` : lastUser ? `“${lastUser.text}”` : '…'}
         </p>
         <p className="reply">
           <span className="label">Raddan</span>

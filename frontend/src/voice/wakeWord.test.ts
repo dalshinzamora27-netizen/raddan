@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { initialWakeState, isCancelCommand, processPhrase, WAKE_WINDOW_MS } from './wakeWord'
+import { containsWakeWord, initialWakeState, isCancelCommand, processPhrase, WAKE_WINDOW_MS } from './wakeWord'
 
 const NOW = 1_000_000
 
@@ -42,6 +42,17 @@ describe('processPhrase (HU-02)', () => {
     const late = processPhrase('ayuda', NOW + WAKE_WINDOW_MS + 1, first.state)
     expect(late.result).toEqual({ kind: 'ignored' })
     expect(late.state.awaitingUntil).toBeNull()
+  })
+})
+
+describe('containsWakeWord (CA-08.2)', () => {
+  it('detects the wake word in a phrase that is still being spoken', () => {
+    expect(containsWakeWord('y entonces se fríe el pollo Raddan pau')).toBe(true)
+    expect(containsWakeWord('Raddan')).toBe(true)
+  })
+
+  it('ignores phrases without it', () => {
+    expect(containsWakeWord('y entonces se fríe el pollo')).toBe(false)
   })
 })
 

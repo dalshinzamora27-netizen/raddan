@@ -40,6 +40,10 @@ export function processPhrase(
   return { result: { kind: 'ignored' }, state: { awaitingUntil: awaiting ? state.awaitingUntil : null } }
 }
 
+export function containsWakeWord(phrase: string): boolean {
+  return WAKE_PATTERN.test(phrase.trim())
+}
+
 const CANCEL_PATTERN = /^(cancela|cancelar|detente|basta|para|silencio)\b/i
 
 export function isCancelCommand(text: string): boolean {

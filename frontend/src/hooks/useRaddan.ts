@@ -23,6 +23,7 @@ import {
 import { isRecognitionSupported, VoiceRecognizer } from '../voice/recognizer'
 import { SpeechBlockedError, speak, stopSpeaking } from '../voice/speaker'
 import {
+  containsWakeWord,
   initialWakeState,
   isCancelCommand,
   processPhrase,
@@ -41,6 +42,9 @@ export interface LogEntry {
 
 const MAX_LOG = 20
 const ECHO_GUARD_MS = 400
+// With a video playing there is never silence, so the browser may never close the phrase.
+// If what follows "Raddan" stops changing for this long, the command is taken as finished.
+const STABLE_COMMAND_MS = 1200
 
 async function microphoneAlreadyAllowed(): Promise<boolean> {
   try {
@@ -57,6 +61,9 @@ export function useRaddan() {
   const [needsTap, setNeedsTap] = useState(false)
   const [awaitingCommand, setAwaitingCommand] = useState(false)
   const [youtube, setYoutubeState] = useState<YoutubeState>(initialYoutubeState)
+  const [hearing, setHearing] = useState('')
+  const handledEarly = useRef(new Set<string>())
+  const stableTimer = useRef<number | undefined>(undefined)
 
   const assistant = useRef<AssistantState>(initialAssistantState)
   const yt = useRef<YoutubeState>(initialYoutubeState)
@@ -240,10 +247,42 @@ export function useRaddan() {
     [handleCommand, say],
   )
 
+  // CA-08.2: lower the video as soon as "Raddan" is heard, while the user is still talking.
+  const handleInterim = useCallback(
+    (text: string, key: string) => {
+      if (speaking.current) return
+      setHearing(text)
+      const addressed = containsWakeWord(text) || wake.current.awaitingUntil !== null
+      if (!addressed) return
+      player.current?.duck()
+
+      window.clearTimeout(stableTimer.current)
+      if (!player.current?.isPlaying()) return
+      stableTimer.current = window.setTimeout(() => {
+        if (handledEarly.current.has(key)) return
+        handledEarly.current.add(key)
+        setHearing('')
+        handlePhrase(text)
+      }, STABLE_COMMAND_MS)
+    },
+    [handlePhrase],
+  )
+
+  const handleFinal = useCallback(
+    (text: string, key: string) => {
+      window.clearTimeout(stableTimer.current)
+      setHearing('')
+      if (handledEarly.current.delete(key)) return // already executed from the interim text
+      handlePhrase(text)
+    },
+    [handlePhrase],
+  )
+
   const start = useCallback(() => {
     if (recognizer.current) return
     recognizer.current = new VoiceRecognizer({
-      onPhrase: handlePhrase,
+      onPhrase: handleFinal,
+      onInterim: handleInterim,
       onError: (error) => {
         if (error === 'permission') {
           recognizer.current = null
@@ -254,7 +293,7 @@ export function useRaddan() {
     recognizer.current.start()
     setStatus('listening')
     void say(MESSAGES.greeting)
-  }, [handlePhrase, say])
+  }, [handleFinal, handleInterim, say])
 
   // Runs inside a click, so the browser lets speech and video play (spec 001 §8, spec 002 §6).
   const unlock = useCallback(() => {
@@ -301,5 +340,5 @@ export function useRaddan() {
     [],
   )
 
-  return { status, log, needsTap, awaitingCommand, youtube, playerContainer, start, unlock, playIndex }
+  return { status, log, hearing, needsTap, awaitingCommand, youtube, playerContainer, start, unlock, playIndex }
 }
