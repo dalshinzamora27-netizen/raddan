@@ -41,6 +41,10 @@ function Setup({ onStart }: { onStart: () => void }) {
           Presiona <strong>Comenzar</strong> y permite el uso del micrófono. Solo hay que hacerlo una vez:
           después, Raddan empezará a escuchar solo cada vez que se abra esta página.
         </p>
+        <p>
+          <strong>Recomendación:</strong> usa audífonos o un micrófono de diadema. Así Raddan entiende bien
+          aunque haya un video sonando.
+        </p>
         <p className="note">
           El reconocimiento de voz lo realiza el navegador, que procesa el audio en los servidores de su
           proveedor. Raddan no guarda grabaciones.

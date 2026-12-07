@@ -21,7 +21,7 @@ export interface YoutubeState {
 export const initialYoutubeState: YoutubeState = {
   results: [],
   current: null,
-  volume: 80,
+  volume: 60, // CA-08.4
   muted: false,
   theater: false,
 }

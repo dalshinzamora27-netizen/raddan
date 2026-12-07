@@ -169,6 +169,10 @@ export function useRaddan() {
 
   const runYoutube = useCallback(
     async (intent: Intent) => {
+      // CA-08.5: start from the player's real volume, which may have been changed with the mouse.
+      if (player.current) {
+        yt.current = { ...yt.current, volume: player.current.userVolume(), muted: player.current.isMuted() }
+      }
       if (!needsSearch(intent.intencion)) {
         await applyYoutube(planYoutube(intent, yt.current))
         return

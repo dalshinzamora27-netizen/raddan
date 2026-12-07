@@ -6,6 +6,8 @@ interface YTPlayer {
   pauseVideo(): void
   stopVideo(): void
   setVolume(volume: number): void
+  getVolume(): number
+  isMuted(): boolean
   mute(): void
   unMute(): void
   seekTo(seconds: number, allowSeekAhead: boolean): void
@@ -42,6 +44,7 @@ const BUFFERING = 3
 const ENDED = 0
 const DUCK_RATIO = 0.2
 const AUTOPLAY_CHECK_MS = 3000
+export const DEFAULT_VOLUME = 60 // CA-08.4
 
 let apiPromise: Promise<YTNamespace> | null = null
 
@@ -64,7 +67,7 @@ export interface PlayerEvents {
 export class YouTubeController {
   private player: YTPlayer | null = null
   private ready: Promise<void> | null = null
-  private volume = 80 // what the user chose; ducking never overwrites it
+  private volume = DEFAULT_VOLUME // what the user chose; ducking never overwrites it
   private ducked = false
   private autoplayTimer: number | undefined
   private readonly container: HTMLElement
@@ -101,6 +104,7 @@ export class YouTubeController {
       await this.ready
     } else {
       await this.ready
+      this.volume = this.userVolume() // keep a volume changed with the mouse for the next video
       this.player.loadVideoById(videoId)
       this.applyVolume()
     }
@@ -143,9 +147,21 @@ export class YouTubeController {
     return this.player?.getPlayerState() === PLAYING
   }
 
+  /** The volume the user chose, including changes made with the player's own controls (CA-08.5). */
+  userVolume(): number {
+    if (this.ducked || !this.player) return this.volume
+    return this.player.getVolume()
+  }
+
+  isMuted(): boolean {
+    return this.player?.isMuted() ?? false
+  }
+
   /** Lowers the volume while the user talks to Raddan (CA-08.2). */
   duck(): void {
     if (this.ducked || !this.isPlaying()) return
+    // Remember the real volume first: the companion may have changed it with the mouse.
+    this.volume = this.userVolume()
     this.ducked = true
     this.applyVolume()
   }

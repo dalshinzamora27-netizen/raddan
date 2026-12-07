@@ -83,14 +83,19 @@ describe('playback controls (HU-08)', () => {
     expect(planYoutube(intent('video_reanudar'), playing).action).toEqual({ type: 'resume' })
   })
 
+  it('CA-08.4: videos start at volume 60', () => {
+    expect(initialYoutubeState.volume).toBe(60)
+  })
+
   it('volume goes up and down by 20 within 0 to 100', () => {
     const up = planYoutube(intent('video_volumen_subir'), playing)
-    expect(up.state.volume).toBe(100)
-    expect(up.action).toEqual({ type: 'volume', value: 100 })
-    expect(planYoutube(intent('video_volumen_subir'), up.state).say).toBe(YT_MESSAGES.maxVolume)
+    expect(up.state.volume).toBe(80)
+    expect(up.action).toEqual({ type: 'volume', value: 80 })
+    expect(planYoutube(intent('video_volumen_subir'), { ...playing, volume: 90 }).state.volume).toBe(100)
+    expect(planYoutube(intent('video_volumen_subir'), { ...playing, volume: 100 }).say).toBe(YT_MESSAGES.maxVolume)
 
     const down = planYoutube(intent('video_volumen_bajar'), playing)
-    expect(down.state.volume).toBe(60)
+    expect(down.state.volume).toBe(40)
     expect(planYoutube(intent('video_volumen_bajar'), { ...playing, volume: 0 }).say).toBe(YT_MESSAGES.minVolume)
   })
 

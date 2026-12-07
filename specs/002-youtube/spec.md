@@ -59,7 +59,10 @@ sin salir de la página de Raddan.
 
 - **CA-08.1** Cada intención de la tabla se reconoce con al menos 2 frases distintas.
 - **CA-08.2** Mientras el video suena, Raddan sigue escuchando la palabra de activación. Al detectarla,
-  baja temporalmente el volumen del video al 20 % para oír mejor el comando, y lo restaura después.
+  baja temporalmente el volumen del video al 20 % para oír mejor el comando, y después restaura **el
+  volumen real que tenía el reproductor**, aunque el acompañante lo haya cambiado con el ratón.
+- **CA-08.4** Los videos empiezan con volumen 60, para que la voz del usuario se distinga del video.
+- **CA-08.5** Los comandos de volumen ("sube el volumen") parten del volumen real del reproductor.
 - **CA-08.3** Si se da un comando de video sin video activo, Raddan dice "No hay ningún video reproduciéndose".
 
 ### HU-09: Saber qué está sonando
@@ -94,6 +97,12 @@ sin salir de la página de Raddan.
 - **Reproducción automática:** igual que con la voz de Raddan (spec 001, sección 8), Chrome puede impedir
   que un video empiece con sonido si nadie tocó la página. Si el video no arranca en 3 segundos, Raddan
   muestra el botón "Toca la pantalla una vez" para el acompañante.
+
+- **Micrófono y parlantes:** sin audífonos, el micrófono capta el audio del video casi tan fuerte como la
+  voz del usuario, y el navegador no puede restarlo. Hallazgo de la prueba con usuario (2026-12-07): con
+  audífonos el reconocimiento es correcto hablando a volumen normal; sin ellos hay que alzar la voz.
+  **Se recomienda usar audífonos o un micrófono de diadema**, lo habitual en tecnología de asistencia.
+  La pantalla de configuración lo indica al acompañante.
 
 ## 7. Fuera de alcance
 

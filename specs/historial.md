@@ -5,6 +5,7 @@
 
 | Fecha | Spec | Cambio solicitado | Archivos afectados | Commit / PR |
 |---|---|---|---|---|
+| 2026-12-07 | 002-youtube | Segunda prueba con usuario: CA-08.2 restaura el volumen real del reproductor; nuevos CA-08.4 (volumen inicial 60) y CA-08.5 (comandos de volumen desde el volumen real); recomendación de audífonos (sección 6) | specs/002-youtube/spec.md, frontend/src/youtube/player.ts, frontend/src/hooks/useRaddan.ts, frontend/src/commands/youtube.ts, frontend/src/App.tsx | (este commit) |
 | 2026-12-07 | 002-youtube | Corrección tras prueba con usuario: los comandos no funcionaban con el video sonando. Detección de "Raddan" en resultados parciales, cierre del comando por estabilidad (1,2 s) y texto "Oyendo…" en vivo | specs/002-youtube/plan.md, frontend/src/voice/, frontend/src/hooks/useRaddan.ts, frontend/src/App.tsx | (este commit) |
 | 2026-12-07 | 002-youtube | Plan, tareas e implementación: servicio de medios (caché, STALE, cuota), intenciones de YouTube en el asistente y reproductor con ducking en el frontend | specs/002-youtube/plan.md, tasks.md, services/media/, services/assistant/app/domain/, frontend/src/, docker-compose.yml, .github/workflows/ci.yml | (este commit) |
 | 2026-12-07 | 002-youtube | "Pantalla completa" pasa a ser modo cine y se documentan las limitaciones del navegador (sección 6) | specs/002-youtube/spec.md | (este commit) |
