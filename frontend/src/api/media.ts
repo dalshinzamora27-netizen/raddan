@@ -1,9 +1,7 @@
 // Client for the media service (spec 002, RF-07).
 
 import type { Video } from '../commands/youtube'
-import { BackendUnavailableError } from './assistant'
-
-const MEDIA_URL = import.meta.env.VITE_MEDIA_URL ?? 'http://localhost:8002'
+import { API_URL, BackendUnavailableError } from './assistant'
 const TIMEOUT_MS = 8000
 
 export class YoutubeUnavailableError extends Error {
@@ -17,7 +15,7 @@ export class SearchQuotaError extends Error {
 export async function searchVideos(query: string): Promise<Video[]> {
   let response: Response
   try {
-    response = await fetch(`${MEDIA_URL}/youtube/search?q=${encodeURIComponent(query.slice(0, 200))}`, {
+    response = await fetch(`${API_URL}/api/media/youtube/search?q=${encodeURIComponent(query.slice(0, 200))}`, {
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
   } catch (error) {

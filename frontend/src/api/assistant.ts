@@ -6,7 +6,8 @@ export interface Intent {
   confianza: number
 }
 
-const ASSISTANT_URL = import.meta.env.VITE_ASSISTANT_URL ?? 'http://localhost:8001'
+// Everything goes through the API Gateway (spec 004).
+export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
 const TIMEOUT_MS = 5000
 
 export class BackendUnavailableError extends Error {
@@ -19,7 +20,7 @@ export class BackendUnavailableError extends Error {
 export async function interpret(texto: string): Promise<Intent> {
   let response: Response
   try {
-    response = await fetch(`${ASSISTANT_URL}/interpret`, {
+    response = await fetch(`${API_URL}/api/assistant/interpret`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ texto: texto.slice(0, 500) }),

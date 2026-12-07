@@ -1,5 +1,10 @@
 name: raddan
 
+# Only the gateway (and the databases, for development tools) are reachable from the host.
+# The internal services are only reachable inside the Docker network (spec 004, plan section 2).
+
+x-db-url: &db-url postgresql+asyncpg://${POSTGRES_USER:-raddan}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-raddan}
+
 services:
   postgres:
     image: postgres:16-alpine
@@ -7,15 +12,39 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-raddan}
       POSTGRES_USER: ${POSTGRES_USER:-raddan}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
+      REPLICATION_PASSWORD: ${REPLICATION_PASSWORD:?Define REPLICATION_PASSWORD en .env}
     ports:
-      - "5432:5432"
+      # 5433 on the host: a local PostgreSQL installation may already use 5432.
+      - "5433:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
+      - ./infra/postgres/primary-init.sh:/docker-entrypoint-initdb.d/10-replication.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 10s
+      interval: 5s
       timeout: 3s
-      retries: 5
+      retries: 10
+
+  # Read replica (RNF-20): streaming replication from the primary, read-only.
+  postgres-replica:
+    image: postgres:16-alpine
+    user: postgres
+    environment:
+      PGPASSWORD: ${REPLICATION_PASSWORD}
+    entrypoint: ["sh", "/replica-start.sh"]
+    ports:
+      - "5434:5432"
+    volumes:
+      - replica-data:/var/lib/postgresql/data
+      - ./infra/postgres/replica-start.sh:/replica-start.sh:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
   redis:
     image: redis:7-alpine
@@ -24,25 +53,66 @@ services:
       - "6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
+      interval: 5s
       timeout: 3s
-      retries: 5
+      retries: 10
+
+  # One-off job: applies the database migrations before the users service starts.
+  # Running them here, and not inside each replica, avoids several replicas migrating at once.
+  migrate:
+    build: ./services/users
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      DATABASE_URL: *db-url
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  users:
+    build: ./services/users
+    environment:
+      DATABASE_URL: *db-url
+      DATABASE_READ_URL: postgresql+asyncpg://${POSTGRES_USER:-raddan}:${POSTGRES_PASSWORD}@postgres-replica:5432/${POSTGRES_DB:-raddan}
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      postgres-replica:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
   assistant:
     build: ./services/assistant
-    ports:
-      - "8001:8000"
 
   media:
     build: ./services/media
     environment:
       REDIS_URL: redis://redis:6379/0
       YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
-    ports:
-      - "8002:8000"
     depends_on:
       redis:
         condition: service_healthy
 
+  gateway:
+    build: ./services/gateway
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      REDIS_URL: redis://redis:6379/0
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+    ports:
+      - "8000:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+      users:
+        condition: service_healthy
+      assistant:
+        condition: service_healthy
+      media:
+        condition: service_healthy
+
 volumes:
   postgres-data:
+  replica-data:

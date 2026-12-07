@@ -48,6 +48,64 @@ jobs:
       - name: Build de la imagen Docker
         run: docker build -t raddan-media .
 
+  users:
+    name: Servicio de usuarios
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/users
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: raddan
+          POSTGRES_PASSWORD: raddan
+          POSTGRES_DB: raddan
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U raddan"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql+asyncpg://raddan:raddan@localhost:5433/raddan_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: services/users/requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Lint
+        run: ruff check .
+      - name: Pruebas (PostgreSQL real)
+        run: pytest -v
+      - name: Build de la imagen Docker
+        run: docker build -t raddan-users .
+
+  gateway:
+    name: API Gateway
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/gateway
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: services/gateway/requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Lint
+        run: ruff check .
+      - name: Pruebas
+        run: pytest -v
+      - name: Build de la imagen Docker
+        run: docker build -t raddan-gateway .
+
   frontend:
     name: Frontend
     runs-on: ubuntu-latest
