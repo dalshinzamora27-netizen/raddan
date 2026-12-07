@@ -1,0 +1,72 @@
+# Raddan
+
+Asistente web controlado **solo con la voz**, pensado para personas que no pueden usar teclado ni ratón.
+Basta decir **“Raddan”** y luego el pedido: buscar y controlar videos de YouTube, guardar favoritos,
+consultar el historial o cambiar el tamaño de la letra, sin tocar nada.
+
+Proyecto del curso **Arquitectura de Software** (UNSCH) y prototipo de la tesis sobre control por voz
+para personas con discapacidad física en Huamanga.
+
+## Desarrollo guiado por especificaciones (SDD)
+
+Las especificaciones en [`specs/`](specs/) son la fuente de verdad. El código se deriva de ellas:
+
+1. Se edita una spec (por ejemplo `specs/002-youtube/spec.md`) y se sube a `main`.
+2. El workflow [**SDD automático**](.github/workflows/sdd.yml) detecta el cambio, y Claude lo implementa
+   siguiendo [`CLAUDE.md`](CLAUDE.md): actualiza plan y tareas, cambia el código, escribe las pruebas y las corre.
+3. Se abre un **pull request** con el cambio; el CI lo valida y una persona lo revisa antes de aceptarlo.
+4. Cada cambio queda registrado en [`specs/historial.md`](specs/historial.md).
+
+| Spec | Contenido | Estado |
+|---|---|---|
+| [`constitucion.md`](specs/constitucion.md) | Principios, stack y convenciones | Vigente |
+| [001 Núcleo de voz](specs/001-nucleo-voz/spec.md) | Palabra de activación, reconocimiento, voz y comandos del sistema | Implementada |
+| [002 YouTube](specs/002-youtube/spec.md) | Búsqueda y control del reproductor por voz | Implementada |
+| [003 Búsqueda web](specs/003-busqueda-web/spec.md) | Wikipedia, búsqueda web y modo lectura | En curso |
+| [004 Usuarios](specs/004-usuarios/spec.md) | Cuentas, favoritos, historial, preferencias y métricas | Implementada |
+| [005 WhatsApp](specs/005-whatsapp/spec.md) | Mensajes con enlaces wa.me | Pendiente |
+
+## Arquitectura
+
+Microservicios detrás de un API Gateway. Detalle, diagramas C4 y decisiones (ADR) en
+[`docs/arquitectura.md`](docs/arquitectura.md).
+
+```
+Navegador (React + Web Speech API)
+        │
+   API Gateway  ── JWT, rate limiting, enrutamiento
+   ├── assistant   interpreta el texto en intenciones (reglas; Strategy para un LLM)
+   ├── media       búsqueda en YouTube con caché en Redis y cuota diaria
+   └── users       cuentas, favoritos, historial y métricas
+                     ├── PostgreSQL primario (escrituras)
+                     └── PostgreSQL réplica (lecturas)
+```
+
+| Capa | Tecnología |
+|---|---|
+| Frontend | React 19, TypeScript, Vite, Vitest |
+| Backend | Python 3.11, FastAPI |
+| Datos | PostgreSQL 16 con réplica de lectura y tabla particionada, Redis 7 |
+| Infraestructura | Docker Compose, GitHub Actions |
+
+## Ejecutar en local
+
+Requisitos: Docker Desktop, Node 24 y Google Chrome o Microsoft Edge.
+
+```bash
+cp .env.example .env        # completar las claves (YouTube Data API, contraseñas, JWT)
+docker compose up -d --build
+cd frontend && npm ci && npm run dev
+```
+
+Abrir http://localhost:5173. El backend queda en http://localhost:8000 (`/health/all` muestra el estado
+de cada servicio).
+
+## Pruebas
+
+```bash
+cd services/<servicio> && pytest     # assistant, media, users (PostgreSQL real), gateway
+cd frontend && npm test
+```
+
+El [CI](.github/workflows/ci.yml) corre lint, pruebas y build de cada servicio en cada push y pull request.
