@@ -84,6 +84,8 @@ Las funciones concretas van en specs propias:
 | "silencio", "deja de escuchar" | `pausar_escucha` | Deja de ejecutar comandos hasta que oiga "Raddan, despierta" |
 | "Raddan, despierta" | `reanudar_escucha` | Vuelve a escuchar |
 | "cancela", "detente" | `cancelar` | Interrumpe lo que está diciendo o haciendo |
+| "qué hora es", "dime la hora" | `hora` | Dice la hora actual, por ejemplo "Son las 3 y 25 de la tarde" |
+| "qué día es hoy", "qué fecha es" | `fecha` | Dice la fecha actual, por ejemplo "Hoy es lunes 7 de diciembre" |
 
 - **CA-04.1** Cada intención de la tabla se reconoce con al menos 2 frases distintas.
 - **CA-04.2** Las frases se reconocen sin importar mayúsculas, tildes ni palabras de cortesía
