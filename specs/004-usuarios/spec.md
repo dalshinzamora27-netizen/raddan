@@ -50,6 +50,27 @@ Dictar un correo y una contraseña por voz es lento y poco seguro (otras persona
   % de éxito al primer intento, mediana de duración y las intenciones más usadas.
 - **CA-17.2** Las métricas se pueden exportar a CSV (para el análisis del estudio de tesis).
 
+### Comandos de voz de esta spec
+
+| Comando (ejemplos) | Intención | Parámetros |
+|---|---|---|
+| "guarda en favoritos", "agrégalo a favoritos" | `favorito_guardar` | — |
+| "mis favoritos", "lee mis favoritos" | `favoritos_listar` | — |
+| "pon mi favorito 2", "abre el favorito número dos" | `favorito_abrir` | `indice` |
+| "borra el favorito 2" | `favorito_borrar` | `indice` |
+| "qué hice hoy", "mi historial" | `historial_leer` | — |
+| "borra mi historial" | `historial_borrar` | — |
+| "letra más grande", "letra más pequeña" | `preferencia_texto` | `direccion`: `subir` \| `bajar` |
+| "activa el alto contraste", "desactiva el alto contraste" | `preferencia_contraste` | `activar`: `si` \| `no` |
+| "volumen por defecto en 50" | `preferencia_volumen` | `valor` |
+| "sí", "claro" / "no", "mejor no" | `confirmar_si` / `confirmar_no` | — |
+
+- **CA-14.3** "Más despacio" y "más rápido" (spec 001) también se guardan en la cuenta.
+- **CA-15.5** Sin sesión iniciada, los comandos de esta spec responden: "Para guardar favoritos e historial,
+  tu acompañante debe iniciar sesión en la configuración".
+- **CA-15.6** Una confirmación pendiente se cancela si no hay respuesta en 8 segundos o si el usuario dice
+  "cancela".
+
 ## 4. Requerimientos funcionales
 
 | ID | Requerimiento | Historias |

@@ -61,6 +61,8 @@ Las funciones concretas van en specs propias:
 - **CA-02.2** Cuando el usuario habla sin decir "Raddan", no se ejecuta nada.
 - **CA-02.3** Cuando el usuario dice solo "Raddan", Raddan responde "Te escucho" y ejecuta la siguiente
   frase aunque no lleve la palabra de activación (ventana de 8 segundos).
+- **CA-02.4** Cuando Raddan termina de hacer una pregunta ("¿Cuál pongo?", "¿Seguro? Di sí o no"), abre la
+  misma ventana de 8 segundos: el usuario responde ("el segundo", "sí") sin repetir "Raddan".
 
 ### HU-03: Respuesta por voz y en pantalla
 **Como** usuario principal, **quiero** que Raddan me confirme en voz alta lo que entendió y lo que hizo,

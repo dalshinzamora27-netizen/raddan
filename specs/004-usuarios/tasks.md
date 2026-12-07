@@ -22,8 +22,8 @@
 - [x] T-15 Gateway y servicio de usuarios en docker-compose y en el CI
 
 ## Frontend
-- [ ] T-16 Pantalla de registro e inicio de sesión del acompañante, y renovación automática (HU-13)
+- [x] T-16 Pantalla de registro e inicio de sesión del acompañante, y renovación automática (HU-13)
 - [x] T-17 El frontend llama a todo a través del gateway
-- [ ] T-18 Comandos de voz: preferencias, favoritos e historial con confirmación (HU-14 a HU-16, RF-22)
-- [ ] T-19 Registro de cada comando con su duración (RF-20)
-- [ ] T-20 Pantalla de métricas con exportación CSV (HU-17)
+- [x] T-18 Comandos de voz: preferencias, favoritos e historial con confirmación (HU-14 a HU-16, RF-22)
+- [x] T-19 Registro de cada comando con su duración (RF-20)
+- [x] T-20 Pantalla de métricas con exportación CSV (HU-17)

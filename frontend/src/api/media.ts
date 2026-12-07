@@ -1,8 +1,7 @@
-// Client for the media service (spec 002, RF-07).
+// Client for the media service, through the gateway (spec 002, RF-07).
 
 import type { Video } from '../commands/youtube'
-import { API_URL, BackendUnavailableError } from './assistant'
-const TIMEOUT_MS = 8000
+import { apiFetch, BackendUnavailableError } from './http'
 
 export class YoutubeUnavailableError extends Error {
   name = 'YoutubeUnavailableError'
@@ -13,14 +12,7 @@ export class SearchQuotaError extends Error {
 }
 
 export async function searchVideos(query: string): Promise<Video[]> {
-  let response: Response
-  try {
-    response = await fetch(`${API_URL}/api/media/youtube/search?q=${encodeURIComponent(query.slice(0, 200))}`, {
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    })
-  } catch (error) {
-    throw new BackendUnavailableError(error)
-  }
+  const response = await apiFetch(`/api/media/youtube/search?q=${encodeURIComponent(query.slice(0, 200))}`)
   if (response.status === 429) throw new SearchQuotaError()
   if (response.status === 503) throw new YoutubeUnavailableError()
   if (!response.ok) throw new BackendUnavailableError(`HTTP ${response.status}`)

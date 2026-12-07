@@ -1,4 +1,9 @@
+import { useState } from 'react'
+import type { Session } from './api/http'
 import type { Video } from './commands/youtube'
+import { AccountView } from './components/AccountView'
+import { FavoritesList } from './components/FavoritesList'
+import { MetricsView } from './components/MetricsView'
 import { type Status, useRaddan } from './hooks/useRaddan'
 
 const STATUS_LABEL: Record<Status, string> = {
@@ -30,7 +35,15 @@ function Unsupported() {
   )
 }
 
-function Setup({ onStart }: { onStart: () => void }) {
+function Setup({
+  onStart,
+  onAccount,
+  session,
+}: {
+  onStart: () => void
+  onAccount: () => void
+  session: Session | null
+}) {
   return (
     <main className="screen center">
       <h1 className="logo">Raddan</h1>
@@ -52,6 +65,18 @@ function Setup({ onStart }: { onStart: () => void }) {
         <button type="button" className="primary" onClick={onStart} autoFocus>
           Comenzar
         </button>
+        <p className="setup-account">
+          {session ? (
+            <>
+              Sesión iniciada como <strong>{session.usuario.nombre}</strong>.{' '}
+            </>
+          ) : (
+            'Opcional: crea una cuenta para guardar favoritos, historial y preferencias. '
+          )}
+          <button type="button" className="link" onClick={onAccount}>
+            {session ? 'Ver cuenta' : 'Iniciar sesión o crear cuenta'}
+          </button>
+        </p>
       </section>
     </main>
   )
@@ -93,12 +118,32 @@ function Results({
   )
 }
 
+type View = 'raddan' | 'cuenta' | 'metricas'
+
 export default function App() {
-  const { status, log, hearing, needsTap, awaitingCommand, youtube, playerContainer, start, unlock, playIndex } =
-    useRaddan()
+  const {
+    status,
+    log,
+    hearing,
+    needsTap,
+    awaitingCommand,
+    youtube,
+    session,
+    favorites,
+    playerContainer,
+    start,
+    unlock,
+    playIndex,
+    openFavorite,
+  } = useRaddan()
+  const [view, setView] = useState<View>('raddan')
 
   if (status === 'unsupported') return <Unsupported />
-  if (status === 'setup') return <Setup onStart={start} />
+  if (view === 'cuenta') {
+    return <AccountView session={session} onClose={() => setView('raddan')} onShowMetrics={() => setView('metricas')} />
+  }
+  if (view === 'metricas' && session) return <MetricsView onClose={() => setView('cuenta')} />
+  if (status === 'setup') return <Setup onStart={start} onAccount={() => setView('cuenta')} session={session} />
 
   const lastUser = [...log].reverse().find((e) => e.who === 'usuario')
   const lastRaddan = [...log].reverse().find((e) => e.who === 'raddan')
@@ -119,6 +164,9 @@ export default function App() {
           <span className="dot" aria-hidden="true" />
           {statusText}
         </div>
+        <button type="button" className="secondary account-button" onClick={() => setView('cuenta')}>
+          {session ? session.usuario.nombre : 'Cuenta'}
+        </button>
       </header>
 
       <section className={`exchange ${youtube.theater ? 'over-theater' : ''}`} aria-live="polite">
@@ -143,6 +191,8 @@ export default function App() {
         <Results results={youtube.results} current={youtube.current} onPlay={playIndex} />
       )}
 
+      {session && favorites && <FavoritesList favorites={favorites} onOpen={openFavorite} />}
+
       <section className="hints" aria-label="Ejemplos de comandos">
         <p>
           Di <strong>“Raddan”</strong> y luego tu pedido. Por ejemplo:
@@ -154,6 +204,14 @@ export default function App() {
           <li>“Raddan, sube el volumen”</li>
           <li>“Raddan, pantalla completa”</li>
           <li>“Raddan, ayuda”</li>
+          {session && (
+            <>
+              <li>“Raddan, guarda en favoritos”</li>
+              <li>“Raddan, mis favoritos”</li>
+              <li>“Raddan, ¿qué hice hoy?”</li>
+              <li>“Raddan, letra más grande”</li>
+            </>
+          )}
         </ul>
       </section>
 

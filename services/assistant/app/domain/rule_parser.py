@@ -5,6 +5,7 @@ import re
 from app.domain.intents import Intent
 from app.domain.normalizer import normalize
 from app.domain.rule_parser_base import Rule
+from app.domain.user_rules import USER_RULES
 from app.domain.youtube_rules import CONTROL_RULES, PLAY_RULES, SEARCH_RULES
 
 
@@ -27,7 +28,7 @@ SYSTEM_RULES: tuple[Rule, ...] = (
 )
 
 # Order matters: the first matching rule wins (see specs/002-youtube/plan.md, section 3).
-ALL_RULES: tuple[Rule, ...] = SEARCH_RULES + SYSTEM_RULES + CONTROL_RULES + PLAY_RULES
+ALL_RULES: tuple[Rule, ...] = USER_RULES + SEARCH_RULES + SYSTEM_RULES + CONTROL_RULES + PLAY_RULES
 
 
 class RuleParser:

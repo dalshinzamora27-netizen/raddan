@@ -1,8 +1,34 @@
-// Orchestrates recognition, wake word, assistant service, command execution, YouTube and speech.
+// Orchestrates recognition, wake word, assistant service, commands, YouTube, account and speech.
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { BackendUnavailableError, type Intent, interpret } from '../api/assistant'
+import { type Intent, interpret } from '../api/assistant'
+import { ApiError, BackendUnavailableError, loadSession, onSessionChange, type Session } from '../api/http'
 import { SearchQuotaError, searchVideos, YoutubeUnavailableError } from '../api/media'
+import {
+  addFavorite,
+  DEFAULT_PREFERENCES,
+  deleteFavorite,
+  deleteHistory,
+  type Favorite,
+  getPreferences,
+  listFavorites,
+  logCommand,
+  type Preferences,
+  recentCommands,
+  savePreferences,
+} from '../api/users'
+import {
+  ACC_MESSAGES,
+  activeConfirmation,
+  changeTextSize,
+  describeFavorites,
+  describeHistory,
+  favoriteAt,
+  favoriteToVideo,
+  isAccountIntent,
+  NEEDS_SESSION,
+  type PendingConfirmation,
+} from '../commands/account'
 import {
   type AssistantState,
   executeIntent,
@@ -45,6 +71,7 @@ const ECHO_GUARD_MS = 400
 // With a video playing there is never silence, so the browser may never close the phrase.
 // If what follows "Raddan" stops changing for this long, the command is taken as finished.
 const STABLE_COMMAND_MS = 1200
+const PREFERENCES_TIMEOUT_MS = 2000
 
 async function microphoneAlreadyAllowed(): Promise<boolean> {
   try {
@@ -62,14 +89,21 @@ export function useRaddan() {
   const [awaitingCommand, setAwaitingCommand] = useState(false)
   const [youtube, setYoutubeState] = useState<YoutubeState>(initialYoutubeState)
   const [hearing, setHearing] = useState('')
+  const [session, setSession] = useState<Session | null>(loadSession)
+  const [preferences, setPreferencesState] = useState<Preferences>(DEFAULT_PREFERENCES)
+  const [favorites, setFavoritesState] = useState<Favorite[] | null>(null)
+
   const handledEarly = useRef(new Set<string>())
   const stableTimer = useRef<number | undefined>(undefined)
-
   const assistant = useRef<AssistantState>(initialAssistantState)
   const yt = useRef<YoutubeState>(initialYoutubeState)
   const wake = useRef<WakeState>(initialWakeState)
+  const prefs = useRef<Preferences>(DEFAULT_PREFERENCES)
+  const favs = useRef<Favorite[] | null>(null)
+  const pending = useRef<PendingConfirmation | null>(null)
   const speaking = useRef(false)
   const speechEndedAt = useRef(0)
+  const respondedAt = useRef<number | null>(null)
   const nextId = useRef(0)
   const recognizer = useRef<VoiceRecognizer | null>(null)
   const pendingSpeech = useRef<string | null>(null)
@@ -83,14 +117,25 @@ export function useRaddan() {
     setYoutubeState(next)
   }, [])
 
+  const setFavorites = useCallback((next: Favorite[] | null) => {
+    favs.current = next
+    setFavoritesState(next)
+  }, [])
+
   const addLog = useCallback((who: LogEntry['who'], text: string) => {
     setLog((prev) => [...prev, { id: nextId.current++, who, text }].slice(-MAX_LOG))
   }, [])
 
   const idleStatus = useCallback((): Status => (assistant.current.paused ? 'paused' : 'listening'), [])
 
+  const openReplyWindow = useCallback(() => {
+    wake.current = { awaitingUntil: Date.now() + WAKE_WINDOW_MS }
+    setAwaitingCommand(true)
+  }, [])
+
   const say = useCallback(
     async (text: string) => {
+      respondedAt.current ??= Date.now()
       addLog('raddan', text)
       speaking.current = true
       setStatus('speaking')
@@ -105,10 +150,47 @@ export function useRaddan() {
         speaking.current = false
         speechEndedAt.current = Date.now()
         setStatus(idleStatus())
+        // CA-02.4: after a question, the user can answer without saying "Raddan".
+        if (text.trim().endsWith('?')) openReplyWindow()
       }
     },
-    [addLog, idleStatus],
+    [addLog, idleStatus, openReplyWindow],
   )
+
+  // ---- Preferences (HU-14) -------------------------------------------------------------------
+
+  const applyPreferences = useCallback((next: Preferences) => {
+    prefs.current = next
+    setPreferencesState(next)
+    assistant.current = { ...assistant.current, rate: next.velocidad_voz }
+    document.documentElement.style.fontSize = `${next.tamano_texto}px`
+    document.documentElement.classList.toggle('alto-contraste', next.alto_contraste)
+    if (!player.current?.isPlaying()) {
+      yt.current = { ...yt.current, volume: next.volumen_defecto }
+      player.current?.setVolume(next.volumen_defecto)
+    }
+  }, [])
+
+  const updatePreferences = useCallback(
+    (next: Preferences) => {
+      applyPreferences(next)
+      // Guests keep the change on this page only; with a session it is saved in the account.
+      if (loadSession()) void savePreferences(next).catch(() => undefined)
+    },
+    [applyPreferences],
+  )
+
+  const loadPreferences = useCallback(async () => {
+    if (!loadSession()) {
+      applyPreferences(DEFAULT_PREFERENCES)
+      return
+    }
+    const timeout = new Promise<null>((resolve) => window.setTimeout(() => resolve(null), PREFERENCES_TIMEOUT_MS))
+    const loaded = await Promise.race([getPreferences().catch(() => null), timeout])
+    if (loaded) applyPreferences(loaded)
+  }, [applyPreferences])
+
+  // ---- YouTube (spec 002) --------------------------------------------------------------------
 
   const getPlayer = useCallback((): YouTubeController | null => {
     if (!player.current && playerContainer.current) {
@@ -119,6 +201,7 @@ export function useRaddan() {
         },
         onEnded: () => undefined,
       })
+      player.current.setVolume(prefs.current.volumen_defecto)
     }
     return player.current
   }, [])
@@ -177,6 +260,7 @@ export function useRaddan() {
         await applyYoutube(planYoutube(intent, yt.current))
         return
       }
+      setFavorites(null)
       try {
         const results = await searchVideos(String(intent.parametros.tema ?? ''))
         await applyYoutube(applySearch(intent, yt.current, results))
@@ -186,37 +270,185 @@ export function useRaddan() {
         else throw error
       }
     },
-    [applyYoutube, say],
+    [applyYoutube, say, setFavorites],
   )
+
+  // ---- Account: favorites, history, preferences, confirmations (spec 004) ----------------------
+
+  const playFavorite = useCallback(
+    async (favorite: Favorite) => {
+      if (favorite.tipo !== 'video') {
+        await say(ACC_MESSAGES.pageNotYet)
+        return
+      }
+      const video = favoriteToVideo(favorite)
+      setFavorites(null)
+      await applyYoutube({
+        say: YT_MESSAGES.playing(video.titulo),
+        state: { ...yt.current, results: [video], current: 0, theater: false },
+        action: { type: 'play', video },
+      })
+    },
+    [applyYoutube, say, setFavorites],
+  )
+
+  const askConfirmation = useCallback(
+    async (confirmation: PendingConfirmation, question: string) => {
+      pending.current = { ...confirmation, expiresAt: Number.POSITIVE_INFINITY }
+      await say(question)
+      // CA-15.6: the 8 seconds to answer start when Raddan finishes asking.
+      if (pending.current) pending.current = { ...pending.current, expiresAt: Date.now() + WAKE_WINDOW_MS }
+    },
+    [say],
+  )
+
+  const resolveConfirmation = useCallback(
+    async (yes: boolean) => {
+      const confirmation = activeConfirmation(pending.current, Date.now())
+      pending.current = null
+      if (!confirmation) return say(ACC_MESSAGES.nothingToConfirm)
+      if (!yes) return say(ACC_MESSAGES.notDeleted)
+      if (confirmation.kind === 'borrar_favorito') {
+        await deleteFavorite(confirmation.favorite.id)
+        if (favs.current) setFavorites(favs.current.filter((f) => f.id !== confirmation.favorite.id))
+        return say(ACC_MESSAGES.deletedFavorite(confirmation.favorite.titulo))
+      }
+      await deleteHistory()
+      return say(ACC_MESSAGES.historyDeleted)
+    },
+    [say, setFavorites],
+  )
+
+  const currentFavorites = useCallback(async (): Promise<Favorite[]> => {
+    if (favs.current) return favs.current
+    const list = await listFavorites()
+    setFavorites(list)
+    return list
+  }, [setFavorites])
+
+  const runAccount = useCallback(
+    async (intent: Intent) => {
+      const name = intent.intencion
+      if (name === 'confirmar_si' || name === 'confirmar_no') return resolveConfirmation(name === 'confirmar_si')
+      if (NEEDS_SESSION.has(name) && !loadSession()) return say(ACC_MESSAGES.noSession)
+
+      try {
+        switch (name) {
+          case 'favorito_guardar': {
+            const video = yt.current.current !== null ? yt.current.results[yt.current.current] : null
+            if (!video) return say(ACC_MESSAGES.nothingToSave)
+            const saved = await addFavorite({ tipo: 'video', referencia: video.id, titulo: video.titulo })
+            if (favs.current) setFavorites([saved, ...favs.current.filter((f) => f.id !== saved.id)])
+            return say(ACC_MESSAGES.saved(saved.titulo))
+          }
+          case 'favoritos_listar': {
+            const list = await listFavorites()
+            setFavorites(list)
+            return say(describeFavorites(list))
+          }
+          case 'favorito_abrir':
+          case 'favorito_borrar': {
+            const list = await currentFavorites()
+            if (list.length === 0) return say(ACC_MESSAGES.noFavorites)
+            const favorite = favoriteAt(list, Number(intent.parametros.indice))
+            if (!favorite) return say(ACC_MESSAGES.favOutOfRange(list.length))
+            if (name === 'favorito_abrir') return playFavorite(favorite)
+            return askConfirmation(
+              { kind: 'borrar_favorito', favorite, expiresAt: 0 },
+              ACC_MESSAGES.confirmDeleteFavorite(favorite.titulo),
+            )
+          }
+          case 'historial_leer':
+            return say(describeHistory(await recentCommands(5)))
+          case 'historial_borrar':
+            return askConfirmation({ kind: 'borrar_historial', expiresAt: 0 }, ACC_MESSAGES.confirmDeleteHistory)
+          case 'preferencia_texto': {
+            const outcome = changeTextSize(prefs.current, intent.parametros.direccion)
+            updatePreferences(outcome.preferences)
+            return say(outcome.say)
+          }
+          case 'preferencia_contraste': {
+            const on = intent.parametros.activar !== 'no'
+            updatePreferences({ ...prefs.current, alto_contraste: on })
+            return say(on ? ACC_MESSAGES.contrastOn : ACC_MESSAGES.contrastOff)
+          }
+          case 'preferencia_volumen': {
+            const value = Number(intent.parametros.valor)
+            updatePreferences({ ...prefs.current, volumen_defecto: value })
+            return say(ACC_MESSAGES.defaultVolume(value))
+          }
+        }
+      } catch (error) {
+        if (error instanceof ApiError) {
+          return say(error.status === 401 ? ACC_MESSAGES.noSession : ACC_MESSAGES.error)
+        }
+        throw error
+      }
+    },
+    [askConfirmation, currentFavorites, playFavorite, resolveConfirmation, say, setFavorites, updatePreferences],
+  )
+
+  // ---- Commands ---------------------------------------------------------------------------------
 
   const handleCommand = useCallback(
     async (text: string) => {
       window.clearTimeout(unduckTimer.current)
       addLog('usuario', text)
       setStatus('thinking')
+      const startedAt = Date.now()
+      respondedAt.current = null
+      let intentName = 'desconocido'
+      let ok = false
+      let ignored = false
       try {
-        const intent = await interpret(text)
+        let intent = await interpret(text)
+        intentName = intent.intencion
         if (assistant.current.paused && intent.intencion !== 'reanudar_escucha') {
+          ignored = true
           setStatus('paused')
+          return
+        }
+
+        // CA-15.6: "cancela" answers a pending confirmation; any other command drops it.
+        const confirming = activeConfirmation(pending.current, Date.now())
+        if (confirming && intent.intencion === 'cancelar') intent = { ...intent, intencion: 'confirmar_no' }
+        else if (!intent.intencion.startsWith('confirmar_')) pending.current = null
+
+        ok = intent.intencion !== 'desconocido'
+        if (isAccountIntent(intent.intencion)) {
+          await runAccount(intent)
           return
         }
         if (isYoutubeIntent(intent.intencion)) {
           await runYoutube(intent)
           return
         }
+        const before = assistant.current.rate
         const outcome = executeIntent(intent, assistant.current)
         assistant.current = outcome.state
+        // CA-14.3: the speech rate is also a saved preference.
+        if (outcome.state.rate !== before) updatePreferences({ ...prefs.current, velocidad_voz: outcome.state.rate })
         if (outcome.cancel) stopSpeaking()
         if (outcome.say) await say(outcome.say)
         else setStatus(idleStatus())
       } catch (error) {
+        ok = false
         if (error instanceof BackendUnavailableError) await say(MESSAGES.backendDown)
         else throw error
       } finally {
         player.current?.unduck()
+        // RF-20: every command is logged with its result and how long the user waited for an answer.
+        if (!ignored && loadSession()) {
+          logCommand({
+            texto_reconocido: text.slice(0, 500),
+            intencion: intentName.slice(0, 50),
+            exito: ok,
+            duracion_ms: Math.max(0, (respondedAt.current ?? Date.now()) - startedAt),
+          })
+        }
       }
     },
-    [addLog, idleStatus, runYoutube, say],
+    [addLog, idleStatus, runAccount, runYoutube, say, updatePreferences],
   )
 
   const handlePhrase = useCallback(
@@ -296,8 +528,9 @@ export function useRaddan() {
     })
     recognizer.current.start()
     setStatus('listening')
-    void say(MESSAGES.greeting)
-  }, [handleFinal, handleInterim, say])
+    // CA-14.2: saved preferences (voice speed, text size...) are applied before the greeting.
+    void loadPreferences().finally(() => void say(MESSAGES.greeting))
+  }, [handleFinal, handleInterim, loadPreferences, say])
 
   // Runs inside a click, so the browser lets speech and video play (spec 001 §8, spec 002 §6).
   const unlock = useCallback(() => {
@@ -314,7 +547,7 @@ export function useRaddan() {
     }
   }, [say])
 
-  // Lets the companion choose a video with the mouse, too.
+  // Lets the companion choose a video or a favorite with the mouse, too.
   const playIndex = useCallback(
     (index: number) => {
       void applyYoutube(
@@ -322,6 +555,29 @@ export function useRaddan() {
       )
     },
     [applyYoutube],
+  )
+
+  const openFavorite = useCallback((favorite: Favorite) => void playFavorite(favorite), [playFavorite])
+
+  // Session changes: login from the account screen, logout, or a session that expired (CA-13.3).
+  useEffect(
+    () =>
+      onSessionChange((next, reason) => {
+        setSession(next)
+        if (reason === 'refresh') return
+        setFavorites(null)
+        if (reason === 'expired') {
+          applyPreferences(DEFAULT_PREFERENCES)
+          if (recognizer.current) void say(ACC_MESSAGES.sessionExpired)
+        } else if (reason === 'logout') {
+          applyPreferences(DEFAULT_PREFERENCES)
+        } else if (reason === 'login') {
+          void loadPreferences().then(() => {
+            if (recognizer.current && next) void say(`Sesión iniciada. Hola, ${next.usuario.nombre}.`)
+          })
+        }
+      }),
+    [applyPreferences, loadPreferences, say, setFavorites],
   )
 
   // CA-01.1: if the microphone was already allowed, start without any click.
@@ -344,5 +600,20 @@ export function useRaddan() {
     [],
   )
 
-  return { status, log, hearing, needsTap, awaitingCommand, youtube, playerContainer, start, unlock, playIndex }
+  return {
+    status,
+    log,
+    hearing,
+    needsTap,
+    awaitingCommand,
+    youtube,
+    session,
+    preferences,
+    favorites,
+    playerContainer,
+    start,
+    unlock,
+    playIndex,
+    openFavorite,
+  }
 }
