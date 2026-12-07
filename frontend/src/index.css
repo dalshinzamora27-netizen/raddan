@@ -235,6 +235,134 @@ body {
   color: var(--accent);
 }
 
+/* YouTube player (spec 002) */
+.player {
+  margin-bottom: 2rem;
+  aspect-ratio: 16 / 9;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  border: 2px solid var(--accent-strong);
+  background: #000;
+}
+
+.player.is-idle {
+  display: none;
+}
+
+.player-frame,
+.player-frame iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* Theater mode: the video fills the window (spec 002, section 6). */
+.player.is-theater {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  margin: 0;
+  aspect-ratio: auto;
+  border: none;
+  border-radius: 0;
+}
+
+.topbar.over-theater {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  right: 1rem;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.topbar.over-theater .logo {
+  visibility: hidden;
+}
+
+.exchange.over-theater {
+  position: fixed;
+  bottom: 1rem;
+  left: 1rem;
+  right: 1rem;
+  z-index: 6;
+  margin: 0;
+  opacity: 0.92;
+}
+
+.exchange.over-theater .heard {
+  display: none;
+}
+
+.exchange.over-theater .reply {
+  font-size: 1.3rem;
+  padding: 0.9rem 1.2rem;
+}
+
+.results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.25rem;
+  padding: 0;
+  margin: 0 0 2rem;
+  list-style: none;
+}
+
+.result {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 0 0 1rem;
+  overflow: hidden;
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 1.25rem;
+  cursor: pointer;
+}
+
+.result:hover,
+.result.is-current {
+  border-color: var(--accent);
+}
+
+.result img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: #000;
+}
+
+.result-number {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #0f0b1a;
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+.result-title {
+  padding: 0.75rem 1rem 0.25rem;
+  font-weight: 700;
+}
+
+.result-meta {
+  padding: 0 1rem;
+  font-size: 1rem;
+  color: var(--muted);
+}
+
 .unlock {
   position: fixed;
   inset: 0;

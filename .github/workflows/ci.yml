@@ -27,6 +27,27 @@ jobs:
       - name: Build de la imagen Docker
         run: docker build -t raddan-assistant .
 
+  media:
+    name: Servicio de medios
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/media
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: services/media/requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Lint
+        run: ruff check .
+      - name: Pruebas
+        run: pytest -v
+      - name: Build de la imagen Docker
+        run: docker build -t raddan-media .
+
   frontend:
     name: Frontend
     runs-on: ubuntu-latest

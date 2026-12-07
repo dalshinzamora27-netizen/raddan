@@ -1,30 +1,11 @@
-"""Rule-based intent parser (spec 001, HU-04 and HU-05)."""
+"""Rule-based intent parser (spec 001 HU-04/HU-05, spec 002 HU-06 to HU-09)."""
 
 import re
-from collections.abc import Callable
-from dataclasses import dataclass, field
 
 from app.domain.intents import Intent
 from app.domain.normalizer import normalize
-
-ParamExtractor = Callable[[re.Match[str]], dict[str, str | int]]
-
-
-@dataclass(frozen=True)
-class Rule:
-    intent: str
-    patterns: tuple[str, ...]
-    extract: ParamExtractor | None = None
-    compiled: tuple[re.Pattern[str], ...] = field(init=False)
-
-    def __post_init__(self) -> None:
-        object.__setattr__(self, "compiled", tuple(re.compile(p) for p in self.patterns))
-
-    def match(self, text: str) -> re.Match[str] | None:
-        for pattern in self.compiled:
-            if found := pattern.search(text):
-                return found
-        return None
+from app.domain.rule_parser_base import Rule
+from app.domain.youtube_rules import CONTROL_RULES, PLAY_RULES, SEARCH_RULES
 
 
 def _speech_rate(found: re.Match[str]) -> dict[str, str | int]:
@@ -32,7 +13,6 @@ def _speech_rate(found: re.Match[str]) -> dict[str, str | int]:
     return {"direccion": "bajar" if slower else "subir"}
 
 
-# Order matters: the first matching rule wins.
 SYSTEM_RULES: tuple[Rule, ...] = (
     Rule("ayuda", (r"\bayuda(me)?\b", r"\bque (puedes|sabes) hacer\b", r"\bcomandos\b")),
     Rule("repetir", (r"\brepite(lo)?\b", r"\brepetir\b", r"\bque dijiste\b")),
@@ -46,11 +26,14 @@ SYSTEM_RULES: tuple[Rule, ...] = (
     Rule("cancelar", (r"\bcancela(r)?\b", r"\bdetente\b", r"\bbasta\b")),
 )
 
+# Order matters: the first matching rule wins (see specs/002-youtube/plan.md, section 3).
+ALL_RULES: tuple[Rule, ...] = SEARCH_RULES + SYSTEM_RULES + CONTROL_RULES + PLAY_RULES
+
 
 class RuleParser:
     """Implements IntentParser using ordered regex rules over normalized text."""
 
-    def __init__(self, rules: tuple[Rule, ...] = SYSTEM_RULES) -> None:
+    def __init__(self, rules: tuple[Rule, ...] = ALL_RULES) -> None:
         self._rules = rules
 
     def parse(self, text: str) -> Intent:

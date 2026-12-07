@@ -1,3 +1,4 @@
+import type { Video } from './commands/youtube'
 import { type Status, useRaddan } from './hooks/useRaddan'
 
 const STATUS_LABEL: Record<Status, string> = {
@@ -7,6 +8,14 @@ const STATUS_LABEL: Record<Status, string> = {
   thinking: 'Pensando…',
   speaking: 'Hablando',
   paused: 'En pausa',
+}
+
+function formatDuration(seconds: number | null): string {
+  if (!seconds) return 'En vivo'
+  const h = Math.floor(seconds / 3600)
+  const m = Math.floor((seconds % 3600) / 60)
+  const s = String(seconds % 60).padStart(2, '0')
+  return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`
 }
 
 function Unsupported() {
@@ -44,32 +53,71 @@ function Setup({ onStart }: { onStart: () => void }) {
   )
 }
 
+function Results({
+  results,
+  current,
+  onPlay,
+}: {
+  results: Video[]
+  current: number | null
+  onPlay: (index: number) => void
+}) {
+  return (
+    <section aria-label="Resultados de YouTube">
+      <ol className="results">
+        {results.map((video, i) => (
+          <li key={video.id}>
+            <button
+              type="button"
+              className={`result ${i === current ? 'is-current' : ''}`}
+              onClick={() => onPlay(i)}
+              aria-current={i === current ? 'true' : undefined}
+            >
+              <span className="result-number" aria-hidden="true">
+                {i + 1}
+              </span>
+              <img src={video.miniatura} alt="" loading="lazy" />
+              <span className="result-title">{video.titulo}</span>
+              <span className="result-meta">
+                {video.canal} · {formatDuration(video.duracion_segundos)}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
 export default function App() {
-  const { status, log, needsTap, awaitingCommand, start, unlockSpeech } = useRaddan()
+  const { status, log, needsTap, awaitingCommand, youtube, playerContainer, start, unlock, playIndex } =
+    useRaddan()
 
   if (status === 'unsupported') return <Unsupported />
   if (status === 'setup') return <Setup onStart={start} />
 
   const lastUser = [...log].reverse().find((e) => e.who === 'usuario')
   const lastRaddan = [...log].reverse().find((e) => e.who === 'raddan')
+  const hasVideo = youtube.current !== null
+  const statusText = awaitingCommand && status === 'listening' ? 'Te escucho…' : STATUS_LABEL[status]
 
   return (
     <main className="screen">
       {needsTap && (
-        <button type="button" className="unlock" onClick={unlockSpeech} autoFocus>
-          Toca la pantalla una vez para activar la voz de Raddan
+        <button type="button" className="unlock" onClick={unlock} autoFocus>
+          Toca la pantalla una vez para activar la voz y el video de Raddan
         </button>
       )}
 
-      <header className="topbar">
+      <header className={`topbar ${youtube.theater ? 'over-theater' : ''}`}>
         <h1 className="logo small">Raddan</h1>
         <div className={`status status-${status}`} role="status" aria-live="polite">
           <span className="dot" aria-hidden="true" />
-          {awaitingCommand && status === 'listening' ? 'Te escucho…' : STATUS_LABEL[status]}
+          {statusText}
         </div>
       </header>
 
-      <section className="exchange" aria-live="polite">
+      <section className={`exchange ${youtube.theater ? 'over-theater' : ''}`} aria-live="polite">
         <p className="heard">
           <span className="label">Escuché</span>
           {lastUser ? `“${lastUser.text}”` : '…'}
@@ -80,13 +128,28 @@ export default function App() {
         </p>
       </section>
 
+      <section
+        className={`player ${hasVideo ? '' : 'is-idle'} ${youtube.theater ? 'is-theater' : ''}`}
+        aria-label="Reproductor de video"
+      >
+        <div ref={playerContainer} className="player-frame" />
+      </section>
+
+      {youtube.results.length > 0 && (
+        <Results results={youtube.results} current={youtube.current} onPlay={playIndex} />
+      )}
+
       <section className="hints" aria-label="Ejemplos de comandos">
-        <p>Di <strong>“Raddan”</strong> y luego tu pedido. Por ejemplo:</p>
+        <p>
+          Di <strong>“Raddan”</strong> y luego tu pedido. Por ejemplo:
+        </p>
         <ul>
+          <li>“Raddan, busca videos de cocina peruana”</li>
+          <li>“Raddan, pon el segundo”</li>
+          <li>“Raddan, pausa”</li>
+          <li>“Raddan, sube el volumen”</li>
+          <li>“Raddan, pantalla completa”</li>
           <li>“Raddan, ayuda”</li>
-          <li>“Raddan, más despacio”</li>
-          <li>“Raddan, repite”</li>
-          <li>“Raddan, silencio”</li>
         </ul>
       </section>
 

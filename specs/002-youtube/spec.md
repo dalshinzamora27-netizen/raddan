@@ -54,7 +54,7 @@ sin salir de la página de Raddan.
 | "retrocede 10 segundos" | `video_retroceder` | Retrocede N segundos (10 por defecto) |
 | "siguiente video", "el siguiente" | `video_siguiente` | Reproduce el siguiente resultado de la lista |
 | "video anterior" | `video_anterior` | Reproduce el resultado anterior |
-| "pantalla completa" / "sal de pantalla completa" | `video_pantalla_completa` | Alterna pantalla completa |
+| "pantalla completa" / "sal de pantalla completa" | `video_pantalla_completa` | Entra o sale del **modo cine**: el video ocupa toda la ventana (ver sección 6) |
 | "cierra el video" | `video_cerrar` | Detiene y vuelve a la lista de resultados |
 
 - **CA-08.1** Cada intención de la tabla se reconoce con al menos 2 frases distintas.
@@ -86,7 +86,16 @@ sin salir de la página de Raddan.
 | RNF-12 | Protección de cuota | Máximo 20 búsquedas sin caché por usuario por día | Prueba de integración |
 | RNF-13 | Seguridad | La clave de la API de YouTube solo existe en el backend, nunca en el frontend | Revisión de código + escaneo de secretos en CI |
 
-## 6. Fuera de alcance
+## 6. Limitaciones del navegador
+
+- **Pantalla completa:** la pantalla completa real del navegador solo se activa con un clic o una tecla,
+  nunca por voz. Por eso "pantalla completa" usa un **modo cine** que hace ocupar al video toda la ventana.
+  Con la ventana del navegador maximizada (o en modo kiosco, F11), el efecto es el mismo.
+- **Reproducción automática:** igual que con la voz de Raddan (spec 001, sección 8), Chrome puede impedir
+  que un video empiece con sonido si nadie tocó la página. Si el video no arranca en 3 segundos, Raddan
+  muestra el botón "Toca la pantalla una vez" para el acompañante.
+
+## 7. Fuera de alcance
 
 - Iniciar sesión con la cuenta de YouTube del usuario, listas de reproducción o suscripciones.
 - Comentarios, "me gusta" y subida de videos.
