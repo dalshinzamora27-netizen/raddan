@@ -5,6 +5,7 @@
 
 | Fecha | Spec | Cambio solicitado | Archivos afectados | Commit / PR |
 |---|---|---|---|---|
+| 2026-12-07 | 001-nucleo-voz | Plan, tareas e implementación del servicio de asistente (RF-03, HU-04, HU-05) e infraestructura local | specs/001-nucleo-voz/plan.md, tasks.md, services/assistant/, docker-compose.yml, .github/workflows/ci.yml | (este commit) |
 | 2026-12-07 | 005-whatsapp | Creación de la spec de mensajes por WhatsApp (prioridad baja) | specs/005-whatsapp/spec.md | — |
 | 2026-12-07 | 004-usuarios | Creación de la spec de usuarios, favoritos, historial y métricas | specs/004-usuarios/spec.md | — |
 | 2026-12-07 | 003-busqueda-web | Creación de la spec de búsqueda web y modo lectura | specs/003-busqueda-web/spec.md | — |
