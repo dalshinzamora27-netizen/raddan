@@ -23,6 +23,10 @@ parser = RuleParser()
         ("vuelve a escucharme", "reanudar_escucha"),
         ("cancela", "cancelar"),
         ("detente", "cancelar"),
+        ("¿Qué hora es?", "hora"),
+        ("Raddan, dime la hora", "hora"),
+        ("¿Qué día es hoy?", "fecha"),
+        ("qué fecha es", "fecha"),
     ],
 )
 def test_system_intents(phrase: str, intent: str) -> None:

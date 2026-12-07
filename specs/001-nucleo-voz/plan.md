@@ -57,7 +57,13 @@ routers/interpret.py  →  domain/normalizer.py  →  domain/rule_parser.py  →
 | `pausar_escucha` | — |
 | `reanudar_escucha` | — |
 | `cancelar` | — |
+| `hora` | — |
+| `fecha` | — |
 | `desconocido` | — |
+
+`hora` y `fecha` se reconocen en el asistente (reglas, sin estado) y se resuelven en el frontend con el reloj
+del navegador (`describeTime` y `describeDate` en `frontend/src/commands/systemCommands.ts`), para respetar
+la zona horaria del usuario y mantener el servicio sin estado (RNF-03).
 
 ## 3. Infraestructura local
 
