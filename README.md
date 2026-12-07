@@ -22,7 +22,7 @@ Las especificaciones en [`specs/`](specs/) son la fuente de verdad. El código s
 | [`constitucion.md`](specs/constitucion.md) | Principios, stack y convenciones | Vigente |
 | [001 Núcleo de voz](specs/001-nucleo-voz/spec.md) | Palabra de activación, reconocimiento, voz y comandos del sistema | Implementada |
 | [002 YouTube](specs/002-youtube/spec.md) | Búsqueda y control del reproductor por voz | Implementada |
-| [003 Búsqueda web](specs/003-busqueda-web/spec.md) | Wikipedia, búsqueda web y modo lectura | En curso |
+| [003 Búsqueda web](specs/003-busqueda-web/spec.md) | Wikipedia, búsqueda web y modo lectura | Implementada |
 | [004 Usuarios](specs/004-usuarios/spec.md) | Cuentas, favoritos, historial, preferencias y métricas | Implementada |
 | [005 WhatsApp](specs/005-whatsapp/spec.md) | Mensajes con enlaces wa.me | Pendiente |
 

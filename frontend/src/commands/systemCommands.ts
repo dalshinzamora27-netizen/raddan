@@ -30,8 +30,9 @@ export const MESSAGES = {
   greeting: 'Hola, soy Raddan. ¿Qué quieres hacer?',
   listening: 'Te escucho.',
   help:
-    'Puedo ayudarte con tu voz. Por ahora entiendo: ayuda, repite, más despacio, más rápido, ' +
-    'silencio, despierta, cancela, qué hora es y qué día es hoy. Pronto podré poner videos y buscar en internet.',
+    'Puedo poner videos, por ejemplo: busca videos de cocina peruana. Puedo responder preguntas, como: ' +
+    'qué es la fotosíntesis. Puedo buscar en internet y leerte páginas. También entiendo: repite, ' +
+    'más despacio, silencio, cancela, qué hora es y qué día es hoy.',
   nothingToRepeat: 'Todavía no he dicho nada.',
   slower: 'De acuerdo, hablaré más despacio.',
   faster: 'De acuerdo, hablaré más rápido.',

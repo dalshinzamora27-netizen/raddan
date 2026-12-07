@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { type Intent, interpret } from '../api/assistant'
 import { ApiError, BackendUnavailableError, loadSession, onSessionChange, type Session } from '../api/http'
 import { SearchQuotaError, searchVideos, YoutubeUnavailableError } from '../api/media'
+import { getSummary, readPage, searchWeb, UnreadablePageError, WebUnavailableError } from '../api/web'
 import {
   addFavorite,
   DEFAULT_PREFERENCES,
@@ -46,6 +47,19 @@ import {
   type YoutubeState,
   YT_MESSAGES,
 } from '../commands/youtube'
+import {
+  describeResults,
+  describeSummary,
+  initialWebState,
+  isWebIntent,
+  openReader,
+  readerStep,
+  resolveInContext,
+  resultAt,
+  WEB_MESSAGES,
+  type WebPanel,
+  type WebState,
+} from '../commands/web'
 import { isRecognitionSupported, VoiceRecognizer } from '../voice/recognizer'
 import { SpeechBlockedError, speak, stopSpeaking } from '../voice/speaker'
 import {
@@ -92,6 +106,8 @@ export function useRaddan() {
   const [session, setSession] = useState<Session | null>(loadSession)
   const [preferences, setPreferencesState] = useState<Preferences>(DEFAULT_PREFERENCES)
   const [favorites, setFavoritesState] = useState<Favorite[] | null>(null)
+  const [web, setWebState] = useState<WebState>(initialWebState)
+  const [panel, setPanelState] = useState<WebPanel | null>(null)
 
   const handledEarly = useRef(new Set<string>())
   const stableTimer = useRef<number | undefined>(undefined)
@@ -100,6 +116,8 @@ export function useRaddan() {
   const wake = useRef<WakeState>(initialWakeState)
   const prefs = useRef<Preferences>(DEFAULT_PREFERENCES)
   const favs = useRef<Favorite[] | null>(null)
+  const webRef = useRef<WebState>(initialWebState)
+  const panelRef = useRef<WebPanel | null>(null)
   const pending = useRef<PendingConfirmation | null>(null)
   const speaking = useRef(false)
   const speechEndedAt = useRef(0)
@@ -120,6 +138,17 @@ export function useRaddan() {
   const setFavorites = useCallback((next: Favorite[] | null) => {
     favs.current = next
     setFavoritesState(next)
+  }, [])
+
+  const setWeb = useCallback((next: WebState) => {
+    webRef.current = next
+    setWebState(next)
+  }, [])
+
+  // Which list is on screen: it decides what "abre el tercero" means (spec 003, plan §3).
+  const setPanel = useCallback((next: WebPanel | null) => {
+    panelRef.current = next
+    setPanelState(next)
   }, [])
 
   const addLog = useCallback((who: LogEntry['who'], text: string) => {
@@ -263,6 +292,7 @@ export function useRaddan() {
       setFavorites(null)
       try {
         const results = await searchVideos(String(intent.parametros.tema ?? ''))
+        setPanel('youtube')
         await applyYoutube(applySearch(intent, yt.current, results))
       } catch (error) {
         if (error instanceof YoutubeUnavailableError) await say(YT_MESSAGES.unavailable)
@@ -270,26 +300,121 @@ export function useRaddan() {
         else throw error
       }
     },
-    [applyYoutube, say, setFavorites],
+    [applyYoutube, say, setFavorites, setPanel],
+  )
+
+  // ---- Web search and reader mode (spec 003) -------------------------------------------------
+
+  // Web answers can be repeated with "repite" like any other answer.
+  const sayAnswer = useCallback(
+    async (text: string) => {
+      assistant.current = { ...assistant.current, lastResponse: text, unknownStreak: 0 }
+      await say(text)
+    },
+    [say],
+  )
+
+  const showWebResults = useCallback(
+    async (topic: string, pageNumber: number) => {
+      const results = await searchWeb(topic, pageNumber)
+      // Asking for more when there are none keeps the current list on screen.
+      if (results.length > 0 || pageNumber === 1) {
+        setWeb({ query: topic, pageNumber, results, reader: null })
+        setPanel('web')
+        setFavorites(null)
+      }
+      await sayAnswer(describeResults(results, pageNumber, topic))
+    },
+    [sayAnswer, setFavorites, setPanel, setWeb],
+  )
+
+  const openPage = useCallback(
+    async (url: string) => {
+      const page = await readPage(url)
+      const opened = openReader(page)
+      setWeb({ ...webRef.current, reader: opened.reader })
+      setPanel('web')
+      setFavorites(null)
+      await sayAnswer(opened.say)
+    },
+    [sayAnswer, setFavorites, setPanel, setWeb],
+  )
+
+  const runWeb = useCallback(
+    async (intent: Intent) => {
+      const name = intent.intencion
+      const current = webRef.current
+      try {
+        switch (name) {
+          case 'web_pregunta': {
+            const topic = String(intent.parametros.tema ?? '')
+            const summary = await getSummary(topic)
+            // CA-10.2: without a Wikipedia article, a normal web search.
+            return summary ? sayAnswer(describeSummary(summary)) : showWebResults(topic, 1)
+          }
+          case 'web_buscar':
+            return showWebResults(String(intent.parametros.tema ?? ''), 1)
+          case 'web_mas_resultados':
+            return current.query ? showWebResults(current.query, current.pageNumber + 1) : say(WEB_MESSAGES.noSearch)
+          case 'web_abrir': {
+            if (current.results.length === 0) return say(WEB_MESSAGES.noSearch)
+            const result = resultAt(current.results, Number(intent.parametros.indice))
+            if (!result) return say(WEB_MESSAGES.resultOutOfRange(current.results.length))
+            return openPage(result.url)
+          }
+          case 'lectura_volver':
+            if (current.results.length === 0) return say(WEB_MESSAGES.noResultsToReturn)
+            setWeb({ ...current, reader: null })
+            setPanel('web')
+            return say(WEB_MESSAGES.backToResults)
+          case 'lectura_pausar':
+            stopSpeaking()
+            return current.reader ? say(WEB_MESSAGES.stopped) : say(WEB_MESSAGES.noPage)
+          default: {
+            if (!current.reader) return say(WEB_MESSAGES.noPage)
+            const step = readerStep(name, current.reader)
+            setWeb({ ...current, reader: step.reader })
+            setPanel('web')
+            return sayAnswer(step.say)
+          }
+        }
+      } catch (error) {
+        if (error instanceof UnreadablePageError) return say(WEB_MESSAGES.unreadable)
+        if (error instanceof WebUnavailableError) return say(WEB_MESSAGES.unavailable)
+        throw error
+      }
+    },
+    [openPage, say, sayAnswer, setPanel, setWeb, showWebResults],
   )
 
   // ---- Account: favorites, history, preferences, confirmations (spec 004) ----------------------
 
   const playFavorite = useCallback(
     async (favorite: Favorite) => {
+      // CA-15.3: a favorite opens according to its type.
+      if (favorite.tipo === 'pagina') {
+        try {
+          await openPage(favorite.referencia)
+        } catch (error) {
+          if (error instanceof UnreadablePageError) await say(WEB_MESSAGES.unreadable)
+          else throw error
+        }
+        return
+      }
       if (favorite.tipo !== 'video') {
         await say(ACC_MESSAGES.pageNotYet)
         return
       }
       const video = favoriteToVideo(favorite)
       setFavorites(null)
+      setPanel('youtube')
       await applyYoutube({
         say: YT_MESSAGES.playing(video.titulo),
         state: { ...yt.current, results: [video], current: 0, theater: false },
         action: { type: 'play', video },
       })
     },
-    [applyYoutube, say, setFavorites],
+    [applyYoutube, openPage, say, setFavorites, setPanel],
   )
 
   const askConfirmation = useCallback(
@@ -335,6 +460,13 @@ export function useRaddan() {
       try {
         switch (name) {
           case 'favorito_guardar': {
+            // CA-15.1: the open page if the reader is on screen, otherwise the current video.
+            const reader = panelRef.current === 'web' ? webRef.current.reader : null
+            if (reader) {
+              const saved = await addFavorite({ tipo: 'pagina', referencia: reader.page.url, titulo: reader.page.titulo })
+              if (favs.current) setFavorites([saved, ...favs.current.filter((f) => f.id !== saved.id)])
+              return say(ACC_MESSAGES.saved(saved.titulo))
+            }
             const video = yt.current.current !== null ? yt.current.results[yt.current.current] : null
             if (!video) return say(ACC_MESSAGES.nothingToSave)
             const saved = await addFavorite({ tipo: 'video', referencia: video.id, titulo: video.titulo })
@@ -414,9 +546,21 @@ export function useRaddan() {
         if (confirming && intent.intencion === 'cancelar') intent = { ...intent, intencion: 'confirmar_no' }
         else if (!intent.intencion.startsWith('confirmar_')) pending.current = null
 
+        // Phrases whose meaning depends on what is on screen (spec 003, plan §3).
+        intent = resolveInContext(intent, {
+          panel: panelRef.current,
+          readerOpen: webRef.current.reader !== null,
+          videoPlaying: player.current?.isPlaying() ?? false,
+        })
+        intentName = intent.intencion
+
         ok = intent.intencion !== 'desconocido'
         if (isAccountIntent(intent.intencion)) {
           await runAccount(intent)
+          return
+        }
+        if (isWebIntent(intent.intencion)) {
+          await runWeb(intent)
           return
         }
         if (isYoutubeIntent(intent.intencion)) {
@@ -448,7 +592,7 @@ export function useRaddan() {
         }
       }
     },
-    [addLog, idleStatus, runAccount, runYoutube, say, updatePreferences],
+    [addLog, idleStatus, runAccount, runWeb, runYoutube, say, updatePreferences],
   )
 
   const handlePhrase = useCallback(
@@ -559,6 +703,17 @@ export function useRaddan() {
 
   const openFavorite = useCallback((favorite: Favorite) => void playFavorite(favorite), [playFavorite])
 
+  // The companion can also open a web result with the mouse.
+  const openResult = useCallback(
+    (index: number) => void runWeb({ intencion: 'web_abrir', parametros: { indice: index + 1 }, confianza: 1 }),
+    [runWeb],
+  )
+
+  const backToResults = useCallback(
+    () => void runWeb({ intencion: 'lectura_volver', parametros: {}, confianza: 1 }),
+    [runWeb],
+  )
+
   // Session changes: login from the account screen, logout, or a session that expired (CA-13.3).
   useEffect(
     () =>
@@ -610,10 +765,14 @@ export function useRaddan() {
     session,
     preferences,
     favorites,
+    web,
+    panel,
     playerContainer,
     start,
     unlock,
     playIndex,
     openFavorite,
+    openResult,
+    backToResults,
   }
 }

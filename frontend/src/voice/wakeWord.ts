@@ -44,7 +44,8 @@ export function containsWakeWord(phrase: string): boolean {
   return WAKE_PATTERN.test(phrase.trim())
 }
 
-const CANCEL_PATTERN = /^(cancela|cancelar|detente|basta|para|silencio)\b/i
+// "deja de leer" stops reader mode in the middle of a paragraph (spec 003, CA-12.2).
+const CANCEL_PATTERN = /^(cancela|cancelar|detente|basta|para|silencio|deja de leer)\b/i
 
 export function isCancelCommand(text: string): boolean {
   return CANCEL_PATTERN.test(text.trim())

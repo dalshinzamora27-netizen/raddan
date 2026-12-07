@@ -4,6 +4,7 @@ import type { Video } from './commands/youtube'
 import { AccountView } from './components/AccountView'
 import { FavoritesList } from './components/FavoritesList'
 import { MetricsView } from './components/MetricsView'
+import { WebPanel } from './components/WebPanel'
 import { type Status, useRaddan } from './hooks/useRaddan'
 
 const STATUS_LABEL: Record<Status, string> = {
@@ -130,11 +131,15 @@ export default function App() {
     youtube,
     session,
     favorites,
+    web,
+    panel,
     playerContainer,
     start,
     unlock,
     playIndex,
     openFavorite,
+    openResult,
+    backToResults,
   } = useRaddan()
   const [view, setView] = useState<View>('raddan')
 
@@ -187,7 +192,9 @@ export default function App() {
         <div ref={playerContainer} className="player-frame" />
       </section>
 
-      {youtube.results.length > 0 && (
+      {panel === 'web' && <WebPanel state={web} onOpen={openResult} onBack={backToResults} />}
+
+      {panel !== 'web' && youtube.results.length > 0 && (
         <Results results={youtube.results} current={youtube.current} onPlay={playIndex} />
       )}
 
@@ -201,6 +208,8 @@ export default function App() {
           <li>“Raddan, busca videos de cocina peruana”</li>
           <li>“Raddan, pon el segundo”</li>
           <li>“Raddan, pausa”</li>
+          <li>“Raddan, ¿qué es la fotosíntesis?”</li>
+          <li>“Raddan, busca en internet horarios de buses a Lima”</li>
           <li>“Raddan, sube el volumen”</li>
           <li>“Raddan, pantalla completa”</li>
           <li>“Raddan, ayuda”</li>

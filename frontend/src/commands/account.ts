@@ -36,7 +36,7 @@ export const ACC_MESSAGES = {
   saved: (title: string) => `Guardé en favoritos: ${title}.`,
   noFavorites: "Todavía no tienes favoritos. Con un video abierto, di 'Raddan, guarda en favoritos'.",
   favOutOfRange: (n: number) => (n === 1 ? 'Solo tienes 1 favorito.' : `Solo tienes ${n} favoritos.`),
-  pageNotYet: 'Abrir páginas guardadas llegará pronto.',
+  pageNotYet: 'Abrir contactos guardados llegará pronto.',
   confirmDeleteFavorite: (title: string) => `¿Seguro que quieres borrar ${title} de tus favoritos? Di sí o no.`,
   deletedFavorite: (title: string) => `Borré ${title} de tus favoritos.`,
   confirmDeleteHistory: '¿Seguro que quieres borrar todo tu historial? Di sí o no.',

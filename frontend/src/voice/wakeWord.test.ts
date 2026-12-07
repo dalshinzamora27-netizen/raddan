@@ -57,7 +57,7 @@ describe('containsWakeWord (CA-08.2)', () => {
 })
 
 describe('isCancelCommand (CA-03.3)', () => {
-  it.each(['cancela', 'detente', 'basta', 'para', 'Silencio'])('accepts %s', (text) => {
+  it.each(['cancela', 'detente', 'basta', 'para', 'Silencio', 'deja de leer'])('accepts %s', (text) => {
     expect(isCancelCommand(text)).toBe(true)
   })
 

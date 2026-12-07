@@ -707,3 +707,100 @@ body {
 .alto-contraste .primary:hover {
   background: #fff;
 }
+
+/* Web search and reader mode (spec 003) */
+.section-title {
+  margin: 0 0 0.75rem;
+  font-size: 1.3rem;
+}
+
+.web-results {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.web-result {
+  position: relative;
+  display: grid;
+  gap: 0.3rem;
+  width: 100%;
+  padding: 1rem 1.25rem 1rem 4.5rem;
+  text-align: left;
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 1rem;
+  cursor: pointer;
+}
+
+.web-result:hover,
+.web-result:focus-visible {
+  border-color: var(--accent);
+}
+
+.web-result .result-number {
+  top: 1rem;
+}
+
+.web-result .result-meta {
+  padding: 0;
+}
+
+.web-result-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.web-result-text {
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+.reader {
+  margin-bottom: 2rem;
+  padding: 1.5rem 2rem;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 1.25rem;
+}
+
+.reader-head h2 {
+  margin: 0.25rem 0 0;
+  font-size: 1.8rem;
+}
+
+.reader-site {
+  margin: 0;
+  color: var(--muted);
+}
+
+.reader-head a.secondary {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.reader-body {
+  max-width: 48rem;
+  margin-top: 1.5rem;
+  font-size: 1.35rem;
+  line-height: 1.7;
+}
+
+.reader-body p {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.9rem;
+  border-left: 4px solid transparent;
+  border-radius: 0.4rem;
+}
+
+.reader-body p.is-read {
+  color: var(--muted);
+}
+
+.reader-body p.is-current {
+  border-left-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}

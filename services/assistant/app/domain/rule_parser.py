@@ -6,6 +6,7 @@ from app.domain.intents import Intent
 from app.domain.normalizer import normalize
 from app.domain.rule_parser_base import Rule
 from app.domain.user_rules import USER_RULES
+from app.domain.web_rules import GENERIC_SEARCH_RULES, QUESTION_RULES, READING_RULES
 from app.domain.youtube_rules import CONTROL_RULES, PLAY_RULES, SEARCH_RULES
 
 
@@ -29,8 +30,18 @@ SYSTEM_RULES: tuple[Rule, ...] = (
     Rule("fecha", (r"\bque (dia|fecha) es\b", r"\b(dime|dame) la fecha\b")),
 )
 
-# Order matters: the first matching rule wins (see specs/002-youtube/plan.md, section 3).
-ALL_RULES: tuple[Rule, ...] = USER_RULES + SEARCH_RULES + SYSTEM_RULES + CONTROL_RULES + PLAY_RULES
+# Order matters: the first matching rule wins (see specs/002-youtube/plan.md, section 3,
+# and specs/003-busqueda-web/plan.md, section 3).
+ALL_RULES: tuple[Rule, ...] = (
+    USER_RULES
+    + READING_RULES
+    + SEARCH_RULES
+    + SYSTEM_RULES
+    + QUESTION_RULES
+    + CONTROL_RULES
+    + PLAY_RULES
+    + GENERIC_SEARCH_RULES
+)
 
 
 class RuleParser:
