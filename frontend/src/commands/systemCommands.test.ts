@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Intent } from '../api/assistant'
-import { executeIntent, initialAssistantState, MAX_RATE, MESSAGES, MIN_RATE } from './systemCommands'
+import { describeDate, describeTime, executeIntent, initialAssistantState, MAX_RATE, MESSAGES, MIN_RATE } from './systemCommands'
 
 const intent = (intencion: string, parametros: Intent['parametros'] = {}): Intent => ({
   intencion,
@@ -48,6 +48,35 @@ describe('executeIntent (HU-04)', () => {
 
   it('cancelar asks to stop speaking', () => {
     expect(executeIntent(intent('cancelar'), initialAssistantState).cancel).toBe(true)
+  })
+})
+
+describe('hora y fecha (HU-04)', () => {
+  const afternoon = new Date(2026, 11, 7, 15, 25)
+
+  it('hora says the current time', () => {
+    expect(executeIntent(intent('hora'), initialAssistantState, afternoon).say).toBe(
+      'Son las 3 y 25 de la tarde.',
+    )
+  })
+
+  it('describeTime handles singular hour, exact hour and periods', () => {
+    expect(describeTime(new Date(2026, 11, 7, 13, 5))).toBe('Es la 1 y 5 de la tarde.')
+    expect(describeTime(new Date(2026, 11, 7, 9, 0))).toBe('Son las 9 de la mañana en punto.')
+    expect(describeTime(new Date(2026, 11, 7, 0, 30))).toBe('Son las 12 y 30 de la madrugada.')
+    expect(describeTime(new Date(2026, 11, 7, 21, 10))).toBe('Son las 9 y 10 de la noche.')
+  })
+
+  it('fecha says the current date', () => {
+    expect(executeIntent(intent('fecha'), initialAssistantState, afternoon).say).toBe(
+      'Hoy es lunes 7 de diciembre.',
+    )
+    expect(describeDate(new Date(2026, 0, 1))).toBe('Hoy es jueves 1 de enero.')
+  })
+
+  it('hora is ignored while paused', () => {
+    const paused = { ...initialAssistantState, paused: true }
+    expect(executeIntent(intent('hora'), paused, afternoon).say).toBeNull()
   })
 })
 

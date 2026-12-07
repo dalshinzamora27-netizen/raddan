@@ -21,3 +21,7 @@
 - [x] T-14 Ejecutores de comandos del sistema (RF-05)
 - [x] T-15 Contador de 3 comandos no entendidos (CA-05.2)
 - [ ] T-16 Pruebas E2E con Playwright
+
+## Comandos de hora y fecha (HU-04)
+- [x] T-17 Reglas `hora` y `fecha` en el asistente, con pruebas (CA-04.1)
+- [x] T-18 Ejecutores `hora` y `fecha` en el frontend con el reloj del navegador, y ayuda actualizada, con pruebas

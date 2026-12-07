@@ -25,6 +25,8 @@ SYSTEM_RULES: tuple[Rule, ...] = (
     Rule("reanudar_escucha", (r"\bdespierta\b", r"\bvuelve a escuchar(me)?\b")),
     Rule("pausar_escucha", (r"\bsilencio\b", r"\bdeja de escuchar(me)?\b", r"\bduermete\b")),
     Rule("cancelar", (r"\bcancela(r)?\b", r"\bdetente\b", r"\bbasta\b")),
+    Rule("hora", (r"\bque hora (es|son)\b", r"\b(dime|dame) la hora\b")),
+    Rule("fecha", (r"\bque (dia|fecha) es\b", r"\b(dime|dame) la fecha\b")),
 )
 
 # Order matters: the first matching rule wins (see specs/002-youtube/plan.md, section 3).
