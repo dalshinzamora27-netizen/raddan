@@ -5,6 +5,9 @@
 
 | Fecha | Spec | Cambio solicitado | Archivos afectados | Commit / PR |
 |---|---|---|---|---|
+| 2026-12-07 | 005-whatsapp | Creación de la spec de mensajes por WhatsApp (prioridad baja) | specs/005-whatsapp/spec.md | — |
+| 2026-12-07 | 004-usuarios | Creación de la spec de usuarios, favoritos, historial y métricas | specs/004-usuarios/spec.md | — |
+| 2026-12-07 | 003-busqueda-web | Creación de la spec de búsqueda web y modo lectura | specs/003-busqueda-web/spec.md | — |
 | 2026-12-07 | 002-youtube | Creación de la spec de YouTube por voz (búsqueda, reproducción, controles, caché) | specs/002-youtube/spec.md | — |
 | 2026-12-07 | 001-nucleo-voz | Creación de la spec del núcleo de voz (problema, historias, RF, RNF, métricas) | specs/001-nucleo-voz/spec.md | — |
 | 2026-12-07 | constitucion.md | Creación de la constitución del proyecto | specs/constitucion.md | — |
