@@ -344,7 +344,9 @@ export function useRaddan() {
     async (intent: Intent) => {
       const name = intent.intencion
       const current = webRef.current
-      try {
+      // Every branch is awaited inside the try: a returned promise that rejects would skip the catch
+      // and leave Raddan "thinking" forever (found by the E2E tests).
+      const act = async () => {
         switch (name) {
           case 'web_pregunta': {
             const topic = String(intent.parametros.tema ?? '')
@@ -378,6 +380,9 @@ export function useRaddan() {
             return sayAnswer(step.say)
           }
         }
+      }
+      try {
+        await act()
       } catch (error) {
         if (error instanceof UnreadablePageError) return say(WEB_MESSAGES.unreadable)
         if (error instanceof WebUnavailableError) return say(WEB_MESSAGES.unavailable)
@@ -454,10 +459,13 @@ export function useRaddan() {
   const runAccount = useCallback(
     async (intent: Intent) => {
       const name = intent.intencion
-      if (name === 'confirmar_si' || name === 'confirmar_no') return resolveConfirmation(name === 'confirmar_si')
       if (NEEDS_SESSION.has(name) && !loadSession()) return say(ACC_MESSAGES.noSession)
 
+      // Promises are awaited inside the try, so API errors are always answered by voice.
       try {
+        if (name === 'confirmar_si' || name === 'confirmar_no') {
+          return await resolveConfirmation(name === 'confirmar_si')
+        }
         switch (name) {
           case 'favorito_guardar': {
             // CA-15.1: the open page if the reader is on screen, otherwise the current video.
@@ -484,7 +492,7 @@ export function useRaddan() {
             if (list.length === 0) return say(ACC_MESSAGES.noFavorites)
             const favorite = favoriteAt(list, Number(intent.parametros.indice))
             if (!favorite) return say(ACC_MESSAGES.favOutOfRange(list.length))
-            if (name === 'favorito_abrir') return playFavorite(favorite)
+            if (name === 'favorito_abrir') return await playFavorite(favorite)
             return askConfirmation(
               { kind: 'borrar_favorito', favorite, expiresAt: 0 },
               ACC_MESSAGES.confirmDeleteFavorite(favorite.titulo),

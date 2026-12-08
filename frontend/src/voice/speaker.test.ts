@@ -18,6 +18,11 @@ describe('splitForSpeech', () => {
     expect(chunks.join(' ')).toBe(text)
   })
 
+  it('does not cut inside domains or decimals', () => {
+    const text = 'Abre buses.example ahora. El pasaje cuesta 3.5 soles.'
+    expect(splitForSpeech(text, 30)).toEqual(['Abre buses.example ahora.', 'El pasaje cuesta 3.5 soles.'])
+  })
+
   it('never loses text', () => {
     const text = 'José María Arguedas (1911-1969) fue un narrador peruano. Escribió «Los ríos profundos». ¡Gran obra!'
     expect(splitForSpeech(text, 50).join(' ')).toBe(text)

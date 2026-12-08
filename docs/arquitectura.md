@@ -38,7 +38,8 @@ flowchart TB
     CF["Cloudflare<br/>DNS · CDN · HTTPS · WAF"]
 
     subgraph Backend["Backend (contenedores Docker, sin estado)"]
-        GW["API Gateway<br/>FastAPI · JWT · rate limiting"]
+        LB["Balanceador nginx<br/>único punto de entrada · round robin"]
+        GW["API Gateway × N<br/>FastAPI · JWT · rate limiting"]
         US["Servicio de usuarios<br/>FastAPI"]
         AS["Servicio de asistente<br/>FastAPI · intérprete de intenciones"]
         MS["Servicio de medios<br/>FastAPI · YouTube y búsqueda web"]
@@ -52,7 +53,8 @@ flowchart TB
 
     FE -- "HTTPS" --> CF
     CF -- "estáticos desde caché de borde" --> FE
-    CF -- "/api/*" --> GW
+    CF -- "/api/*" --> LB
+    LB -- "reparte entre réplicas" --> GW
     GW --> US
     GW --> AS
     GW --> MS
@@ -109,6 +111,8 @@ flowchart LR
 | ADR-05 | Intérprete de intenciones por reglas, con interfaz lista para IA | Solo IA | Funciona sin costo ni dependencia externa; la IA se suma después con las reglas como respaldo |
 | ADR-06 | Réplica de lectura de PostgreSQL | Una sola instancia | El historial y los favoritos se leen mucho más de lo que se escriben |
 | ADR-07 | Frontend estático en CDN | Servirlo desde el backend | Descarga la carga del backend y acerca los archivos al usuario |
+| ADR-08 | Balanceador nginx con descubrimiento de réplicas por DNS | Puerto fijo del gateway; Traefik | nginx ya resuelve réplicas nuevas sin reiniciarse (`resolve`) y es estándar; Traefik añade etiquetas y otro componente que aprender sin beneficio aquí |
+| ADR-09 | Límite de peticiones en Redis | Contador en memoria de cada gateway | Con 3 réplicas el límite se respeta exacto entre todas (medido: 180 de 300 peticiones pasaron) |
 
 ---
 

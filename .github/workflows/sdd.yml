@@ -29,8 +29,9 @@ permissions:
 jobs:
   implement:
     name: Implementar el cambio de spec
-    # Never react to the merge of a pull request opened by this same workflow.
-    if: ${{ !contains(github.event.head_commit.message, 'sdd-bot') }}
+    # Never react to the merge of a pull request opened by this same workflow, nor to a commit marked
+    # "[skip sdd]" whose spec change already comes with its implementation.
+    if: ${{ !contains(github.event.head_commit.message, 'sdd-bot') && !contains(github.event.head_commit.message, '[skip sdd]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     services:

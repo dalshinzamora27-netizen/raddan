@@ -86,8 +86,10 @@ def test_summary_is_cached(client, wiki) -> None:
 
 
 def test_summary_not_found_is_404_and_cached(client, wiki) -> None:
-    assert client.get("/web/summary", params={"q": "asdfgh"}).status_code == 404
-    assert client.get("/web/summary", params={"q": "asdfgh"}).status_code == 404
+    first = client.get("/web/summary", params={"q": "asdfgh"})
+    second = client.get("/web/summary", params={"q": "asdfgh"})
+    assert (first.status_code, second.status_code) == (404, 404)
+    assert (first.headers["X-Cache"], second.headers["X-Cache"]) == ("MISS", "HIT")
     assert wiki.summary_calls == 1
 
 

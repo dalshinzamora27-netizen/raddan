@@ -127,3 +127,51 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+
+  # Spec 006, HU-18: a real browser talks to the real stack (gateway, assistant, users, PostgreSQL, Redis).
+  e2e:
+    name: Pruebas E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Configuración de prueba con secretos aleatorios
+        run: |
+          {
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)"
+            echo "REPLICATION_PASSWORD=$(openssl rand -hex 16)"
+            echo "JWT_SECRET=$(openssl rand -hex 32)"
+            # Parallel tests come from one IP; the limiter has its own tests in the gateway job.
+            echo "RATE_LIMIT_PER_MINUTE=10000"
+          } > .env
+      - name: Levantar el stack
+        run: |
+          docker compose up -d --build
+          # Ready when the edge answers and every internal service reports "ok".
+          for i in $(seq 1 60); do
+            if curl -fs http://localhost:8000/health/all | grep -qv -e caido -e error; then exit 0; fi
+            sleep 3
+          done
+          docker compose ps
+          exit 1
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Pruebas E2E
+        run: npm run e2e
+        working-directory: frontend
+      - name: Logs del backend si algo falla
+        if: failure()
+        run: docker compose logs --tail 100
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: reporte-playwright
+          path: frontend/playwright-report/
+          retention-days: 7

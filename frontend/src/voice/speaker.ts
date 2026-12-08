@@ -24,7 +24,8 @@ const MAX_CHUNK_CHARS = 200
 // Chrome's online voices stop after about 15 seconds of continuous speech, which cuts long paragraphs
 // (reader mode, spec 003). Speaking sentence-sized chunks one after another avoids it.
 export function splitForSpeech(text: string, max = MAX_CHUNK_CHARS): string[] {
-  const sentences = text.match(/[^.!?¡¿]*(?:[¡¿][^!?]*[!?]|[^.!?]+[.!?]+|[^.!?]+$)/g) ?? [text]
+  // A sentence ends at . ! ? or … followed by a space: "buses.example" or "3.5" are not cut.
+  const sentences = text.split(/(?<=[.!?…])\s+/)
   const pieces: string[] = []
   for (const raw of sentences) {
     let sentence = raw.trim()

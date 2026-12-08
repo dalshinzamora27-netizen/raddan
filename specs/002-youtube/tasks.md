@@ -19,4 +19,4 @@
 - [x] T-12 Controlador del reproductor con ducking (RF-10, CA-08.2)
 - [x] T-13 Tarjetas de resultados numeradas, reproductor y modo cine (CA-06.1)
 - [x] T-14 Detección de reproducción automática bloqueada
-- [ ] T-15 Pruebas E2E con Playwright
+- [x] T-15 Pruebas E2E con Playwright

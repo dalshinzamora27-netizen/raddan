@@ -20,4 +20,4 @@
 
 ## Integración
 - [x] T-13 `BRAVE_API_KEY` opcional en docker-compose y `.env.example`
-- [ ] T-14 Pruebas E2E (fase 4)
+- [x] T-14 Pruebas E2E (fase 4)

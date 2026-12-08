@@ -25,6 +25,10 @@ Las especificaciones en [`specs/`](specs/) son la fuente de verdad. El código s
 | [003 Búsqueda web](specs/003-busqueda-web/spec.md) | Wikipedia, búsqueda web y modo lectura | Implementada |
 | [004 Usuarios](specs/004-usuarios/spec.md) | Cuentas, favoritos, historial, preferencias y métricas | Implementada |
 | [005 WhatsApp](specs/005-whatsapp/spec.md) | Mensajes con enlaces wa.me | Pendiente |
+| [006 Calidad y escalabilidad](specs/006-calidad-y-escalabilidad/spec.md) | E2E, pruebas de carga, balanceador y escalado horizontal | Implementada |
+
+Si un commit trae a la vez el cambio de spec y su implementación hecha a mano, su mensaje lleva `[skip sdd]`
+para que el workflow no la implemente dos veces.
 
 ## Arquitectura
 
@@ -34,7 +38,9 @@ Microservicios detrás de un API Gateway. Detalle, diagramas C4 y decisiones (AD
 ```
 Navegador (React + Web Speech API)
         │
-   API Gateway  ── JWT, rate limiting, enrutamiento
+   nginx        ── balanceador: único punto de entrada, reparte entre réplicas
+        │
+   API Gateway × N ── JWT, rate limiting, enrutamiento
    ├── assistant   interpreta el texto en intenciones (reglas; Strategy para un LLM)
    ├── media       búsqueda en YouTube con caché en Redis y cuota diaria
    └── users       cuentas, favoritos, historial y métricas
@@ -69,4 +75,11 @@ cd services/<servicio> && pytest     # assistant, media, users (PostgreSQL real)
 cd frontend && npm test
 ```
 
-El [CI](.github/workflows/ci.yml) corre lint, pruebas y build de cada servicio en cada push y pull request.
+```bash
+cd frontend && npm run e2e           # E2E: navegador real con voz simulada contra el stack en Docker
+k6 run load/comandos.js              # carga: ver docs/resultados/README.md para todas las pruebas
+docker compose up -d --scale gateway=3 --scale assistant=3   # escalar sin cambiar código
+```
+
+El [CI](.github/workflows/ci.yml) corre lint, pruebas, build y E2E en cada push y pull request.
+Resultados medidos de carga y escalado: [`docs/resultados/README.md`](docs/resultados/README.md).

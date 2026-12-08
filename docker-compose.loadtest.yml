@@ -1,0 +1,8 @@
+# Load-test configuration (spec 006, RF-27). Use together with the main file:
+#   docker compose -f docker-compose.yml -f docker-compose.loadtest.yml up -d
+# k6 runs hundreds of virtual users from a single machine; the production per-IP limit (right for real users)
+# would cut the test short. The limiter itself is covered by the gateway's tests.
+services:
+  gateway:
+    environment:
+      RATE_LIMIT_PER_MINUTE: "1000000"

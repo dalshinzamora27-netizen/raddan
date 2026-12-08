@@ -34,7 +34,8 @@ async def summary(response: Response, service: Service, q: Topic) -> Summary:
     except WebUnavailableError as error:
         raise HTTPException(status_code=503, detail="Wikipedia no está disponible") from error
     if result is None:
-        raise HTTPException(status_code=404, detail="Wikipedia no tiene ese tema")
+        # "Not found" is cached too (plan §2), so it also says whether it came from the cache.
+        raise HTTPException(status_code=404, detail="Wikipedia no tiene ese tema", headers={"X-Cache": status})
     response.headers["X-Cache"] = status
     return result
 
