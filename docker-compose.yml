@@ -85,6 +85,15 @@ services:
 
   assistant:
     build: ./services/assistant
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      # Optional (spec 007): without a key the assistant works with rules only.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-5-5}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-4}
+    depends_on:
+      redis:
+        condition: service_healthy
 
   media:
     build: ./services/media

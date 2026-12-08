@@ -1,20 +1,18 @@
-"""POST /interpret: phrase -> structured intent (spec 001, RF-03)."""
+"""POST /interpret: phrase -> structured intent (spec 001 RF-03, spec 007 RF-28)."""
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
 
-from app.domain.intents import Intent, IntentParser
-from app.domain.rule_parser import RuleParser
+from app.domain.hybrid_parser import HybridParser
+from app.domain.intents import Intent
 
 router = APIRouter()
 
-_parser = RuleParser()
 
-
-def get_parser() -> IntentParser:
-    return _parser
+def get_parser(request: Request) -> HybridParser:
+    return request.app.state.parser
 
 
 class InterpretRequest(BaseModel):
@@ -22,7 +20,5 @@ class InterpretRequest(BaseModel):
 
 
 @router.post("/interpret", response_model=Intent)
-def interpret(
-    request: InterpretRequest, parser: Annotated[IntentParser, Depends(get_parser)]
-) -> Intent:
-    return parser.parse(request.texto)
+async def interpret(request: InterpretRequest, parser: Annotated[HybridParser, Depends(get_parser)]) -> Intent:
+    return await parser.parse(request.texto)

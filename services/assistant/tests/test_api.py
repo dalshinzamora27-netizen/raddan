@@ -10,7 +10,34 @@ client = TestClient(app)
 def test_health() -> None:
     response = client.get("/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "service": "assistant"}
+    assert response.json() == {"status": "ok", "service": "assistant", "ia": "desactivado"}
+
+
+def test_interpret_uses_ai_for_unknown_phrases() -> None:
+    from fakeredis import FakeAsyncRedis
+
+    from app.domain.circuit_breaker import CircuitBreaker
+    from app.domain.hybrid_parser import HybridParser
+    from app.domain.intents import Intent
+    from app.domain.rule_parser import RuleParser
+
+    class Classifier:
+        async def classify(self, text: str) -> Intent:
+            return Intent(intencion="web_pregunta", parametros={"tema": "Machu Picchu"}, confianza=0.8)
+
+    redis = FakeAsyncRedis()
+    original = app.state.parser
+    app.state.parser = HybridParser(RuleParser(), Classifier(), CircuitBreaker(redis), redis)
+    try:
+        response = client.post("/interpret", json={"texto": "cuéntame algo de Machu Picchu"})
+        assert response.json() == {
+            "intencion": "web_pregunta",
+            "parametros": {"tema": "Machu Picchu"},
+            "confianza": 0.8,
+        }
+        assert client.get("/health").json()["ia"] == "cerrado"
+    finally:
+        app.state.parser = original
 
 
 def test_interpret_known_command() -> None:

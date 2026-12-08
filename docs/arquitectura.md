@@ -113,6 +113,7 @@ flowchart LR
 | ADR-07 | Frontend estático en CDN | Servirlo desde el backend | Descarga la carga del backend y acerca los archivos al usuario |
 | ADR-08 | Balanceador nginx con descubrimiento de réplicas por DNS | Puerto fijo del gateway; Traefik | nginx ya resuelve réplicas nuevas sin reiniciarse (`resolve`) y es estándar; Traefik añade etiquetas y otro componente que aprender sin beneficio aquí |
 | ADR-09 | Límite de peticiones en Redis | Contador en memoria de cada gateway | Con 3 réplicas el límite se respeta exacto entre todas (medido: 180 de 300 peticiones pasaron) |
+| ADR-10 | Intérprete híbrido: reglas primero, Claude solo para lo no reconocido, con circuit breaker en Redis | Solo IA; IA primero | Los comandos conocidos siguen instantáneos y gratis; la IA mejora la autonomía sin volverse un punto único de falla; el breaker compartido evita que cada réplica insista contra un servicio caído |
 
 ---
 
@@ -159,18 +160,22 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-    API["Router HTTP<br/>POST /interpret"] --> N["Normalizador<br/>minúsculas · sin tildes<br/>sin cortesías"]
-    N --> I{"IntentParser<br/>(interfaz)"}
-    I --> RP["RuleParser<br/>patrones por intención"]
-    I -.-> LP["LLMParser<br/>(futuro)"]
-    RP --> E["Extractor de parámetros<br/>números · temas · segundos"]
-    LP -.-> E
-    E --> V["Validador<br/>esquema de intención"]
-    V --> RESP["Respuesta<br/>{intencion, parametros, confianza}"]
+    API["Router HTTP<br/>POST /interpret"] --> H["HybridParser"]
+    H --> RP["RuleParser<br/>normalizador + patrones<br/>+ extractor de parámetros"]
+    RP -- "reconoce" --> RESP["Respuesta<br/>{intencion, parametros, confianza}"]
+    RP -- "desconocido" --> C{"Caché Redis<br/>llm:intent:*"}
+    C -- "HIT" --> RESP
+    C -- "MISS" --> CB{"CircuitBreaker<br/>(estado en Redis)"}
+    CB -- "abierto" --> RESP
+    CB -- "cerrado / prueba" --> CL["ClaudeIntentClassifier<br/>salida estructurada · 4 s"]
+    CL --> V["Validador<br/>catálogo sin intenciones destructivas"]
+    V --> RESP
 ```
 
-- **Patrón Strategy:** `IntentParser` es una interfaz; `RuleParser` hoy y `LLMParser` mañana.
-- **Patrón Chain of Responsibility / fallback:** si el `LLMParser` falla o tarda más de 1,5 s, se usa el `RuleParser`.
+- **Patrón Strategy:** `IntentParser` (reglas) e `IntentClassifier` (IA) son interfaces; el dominio no conoce el SDK.
+- **Patrón Chain of Responsibility / fallback:** reglas → caché → IA; ante cualquier fallo queda la respuesta de las reglas.
+- **Patrón Circuit Breaker (spec 007):** tras 3 fallos en 60 s no se llama a la IA durante 30 s; luego una sola
+  petición de prueba en todo el clúster decide si se cierra o se vuelve a abrir.
 
 ## 7. Estructura del código
 

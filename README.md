@@ -26,6 +26,7 @@ Las especificaciones en [`specs/`](specs/) son la fuente de verdad. El código s
 | [004 Usuarios](specs/004-usuarios/spec.md) | Cuentas, favoritos, historial, preferencias y métricas | Implementada |
 | [005 WhatsApp](specs/005-whatsapp/spec.md) | Mensajes con enlaces wa.me | Pendiente |
 | [006 Calidad y escalabilidad](specs/006-calidad-y-escalabilidad/spec.md) | E2E, pruebas de carga, balanceador y escalado horizontal | Implementada |
+| [007 Intérprete con IA](specs/007-interprete-ia/spec.md) | Claude para frases que las reglas no entienden, con circuit breaker | Implementada |
 
 Si un commit trae a la vez el cambio de spec y su implementación hecha a mano, su mensaje lleva `[skip sdd]`
 para que el workflow no la implemente dos veces.
@@ -41,7 +42,7 @@ Navegador (React + Web Speech API)
    nginx        ── balanceador: único punto de entrada, reparte entre réplicas
         │
    API Gateway × N ── JWT, rate limiting, enrutamiento
-   ├── assistant   interpreta el texto en intenciones (reglas; Strategy para un LLM)
+   ├── assistant   interpreta el texto: reglas primero, Claude si no entienden (circuit breaker)
    ├── media       búsqueda en YouTube con caché en Redis y cuota diaria
    └── users       cuentas, favoritos, historial y métricas
                      ├── PostgreSQL primario (escrituras)
