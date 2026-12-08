@@ -1,12 +1,14 @@
 /* Accessible theme: WCAG 2.1 AA contrast, minimum 20 px text (spec 001, RNF-04). */
 :root {
-  --bg: #0f0b1a;
-  --surface: #1c1530;
-  --border: #3b2f5c;
+  --bg: #07051a;
+  --surface: rgba(22, 16, 46, 0.78);
+  --border: #3d3170;
   --text: #f5f3ff;
-  --muted: #c4b8e8;
+  --muted: #c9bff0;
   --accent: #b69cff;
   --accent-strong: #8b5cf6;
+  --cyan: #67e8f9;
+  --glow: rgba(139, 92, 246, 0.35);
   --ok: #4ade80;
   --warn: #fbbf24;
   --info: #60a5fa;
@@ -23,9 +25,22 @@
   box-sizing: border-box;
 }
 
+button,
+input {
+  font-family: inherit;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
+  /* Deep space: two soft nebulae and a faint grid, fixed behind the content. */
+  background:
+    radial-gradient(60rem 40rem at 10% -10%, rgba(139, 92, 246, 0.28), transparent 60%),
+    radial-gradient(50rem 35rem at 110% 20%, rgba(34, 211, 238, 0.16), transparent 60%),
+    linear-gradient(rgba(182, 156, 255, 0.05) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, rgba(182, 156, 255, 0.05) 1px, transparent 1px) 0 0 / 48px 48px,
+    var(--bg);
+  background-attachment: fixed;
 }
 
 :focus-visible {
@@ -53,7 +68,7 @@ body {
   font-size: 4rem;
   font-weight: 800;
   letter-spacing: 0.04em;
-  background: linear-gradient(90deg, var(--accent), #f0abfc);
+  background: linear-gradient(90deg, var(--cyan), var(--accent) 45%, #f0abfc);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -107,6 +122,11 @@ body {
   background: #cbb8ff;
 }
 
+.primary:not(.inline) {
+  background: linear-gradient(90deg, #a5f3fc, var(--accent));
+  box-shadow: 0 0 2rem var(--glow);
+}
+
 .topbar {
   display: flex;
   align-items: center;
@@ -125,43 +145,6 @@ body {
   border-radius: 999px;
   background: var(--surface);
   border: 2px solid var(--border);
-}
-
-.dot {
-  width: 0.9rem;
-  height: 0.9rem;
-  border-radius: 50%;
-  background: var(--muted);
-}
-
-.status-listening .dot {
-  background: var(--ok);
-  animation: pulse 1.6s infinite;
-}
-
-.status-thinking .dot {
-  background: var(--info);
-}
-
-.status-speaking .dot {
-  background: var(--accent);
-  animation: pulse 0.8s infinite;
-}
-
-.status-paused .dot {
-  background: var(--warn);
-}
-
-@keyframes pulse {
-  50% {
-    opacity: 0.3;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dot {
-    animation: none !important;
-  }
 }
 
 .exchange {
@@ -803,4 +786,201 @@ body {
 .reader-body p.is-current {
   border-left-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+/* ───────── Futuristic layer (spec 001, CA-03.4): glass panels, glow and the voice orb ───────── */
+.card,
+.exchange p,
+.status,
+.result,
+.favorite,
+.web-result,
+.reader,
+.tile {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.03) inset, 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+.result,
+.favorite,
+.web-result {
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.result:hover,
+.result.is-current,
+.favorite:hover,
+.web-result:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 1.5rem var(--glow);
+}
+
+.result-number {
+  background: linear-gradient(135deg, var(--cyan), var(--accent));
+  box-shadow: 0 0 1rem var(--glow);
+}
+
+.reply {
+  border-color: transparent !important;
+  background:
+    linear-gradient(#150f2e, #150f2e) padding-box,
+    linear-gradient(90deg, var(--cyan), var(--accent-strong), #f0abfc) border-box !important;
+  box-shadow: 0 0 2.5rem var(--glow) !important;
+}
+
+.label {
+  background: linear-gradient(90deg, var(--cyan), var(--accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hints li {
+  border-style: solid;
+  border-color: rgba(103, 232, 249, 0.35);
+  background: rgba(103, 232, 249, 0.06);
+}
+
+.player {
+  box-shadow: 0 0 3rem var(--glow);
+}
+
+.hero {
+  display: grid;
+  place-items: center;
+  margin: 2.5rem 0 0;
+}
+
+/* The orb: a glowing core with two rings. Colour, motion and the status text say the same thing. */
+.orb {
+  --orb: var(--accent);
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+.orb-large {
+  width: 11rem;
+  height: 11rem;
+  margin-bottom: 1rem;
+}
+
+.orb-small {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.orb-core {
+  width: 62%;
+  height: 62%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, var(--orb) 45%, rgba(0, 0, 0, 0.6));
+  box-shadow: 0 0 2rem var(--orb), 0 0 4rem color-mix(in srgb, var(--orb) 45%, transparent);
+}
+
+.orb-small .orb-core {
+  width: 70%;
+  height: 70%;
+  box-shadow: 0 0 0.6rem var(--orb);
+}
+
+.orb-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--orb) 55%, transparent);
+}
+
+.orb-ring-2 {
+  inset: 10%;
+  border-style: dashed;
+}
+
+.orb-small .orb-ring-2 {
+  display: none;
+}
+
+.orb-listening { --orb: var(--cyan); }
+.orb-thinking { --orb: var(--info); }
+.orb-speaking { --orb: var(--accent); }
+.orb-paused,
+.orb-setup,
+.orb-unsupported { --orb: var(--warn); }
+
+.orb-listening .orb-core { animation: orb-breathe 2.4s ease-in-out infinite; }
+.orb-listening .orb-ring-1 { animation: orb-wave 2.4s ease-out infinite; }
+.orb-thinking .orb-ring-2 { animation: orb-spin 1.2s linear infinite; border-top-color: var(--orb); }
+.orb-speaking .orb-core { animation: orb-breathe 0.7s ease-in-out infinite; }
+.orb-speaking .orb-ring-1 { animation: orb-wave 1s ease-out infinite; }
+.orb-paused .orb-core { opacity: 0.55; }
+
+@keyframes orb-breathe {
+  50% { transform: scale(1.08); }
+}
+
+@keyframes orb-wave {
+  from { transform: scale(0.85); opacity: 1; }
+  to { transform: scale(1.35); opacity: 0; }
+}
+
+@keyframes orb-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb *,
+  .result,
+  .favorite,
+  .web-result {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* High contrast keeps the layout and drops every effect: flat black, white and yellow. */
+.alto-contraste body {
+  background: #000;
+}
+
+.alto-contraste .card,
+.alto-contraste .exchange p,
+.alto-contraste .status,
+.alto-contraste .result,
+.alto-contraste .favorite,
+.alto-contraste .web-result,
+.alto-contraste .reader,
+.alto-contraste .tile,
+.alto-contraste .player,
+.alto-contraste .primary,
+.alto-contraste .result-number {
+  backdrop-filter: none;
+  box-shadow: none !important;
+}
+
+.alto-contraste .reply {
+  background: #000 !important;
+  border-color: #ffe600 !important;
+}
+
+.alto-contraste .label,
+.alto-contraste .logo {
+  background: none;
+  color: #ffe600;
+}
+
+.alto-contraste .primary:not(.inline),
+.alto-contraste .result-number {
+  background: #ffe600;
+}
+
+.alto-contraste .hints li {
+  background: #000;
+  border-color: #fff;
+}
+
+.alto-contraste .orb {
+  --orb: #ffe600;
 }

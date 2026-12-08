@@ -4,6 +4,7 @@ import type { Video } from './commands/youtube'
 import { AccountView } from './components/AccountView'
 import { FavoritesList } from './components/FavoritesList'
 import { MetricsView } from './components/MetricsView'
+import { VoiceOrb } from './components/VoiceOrb'
 import { WebPanel } from './components/WebPanel'
 import { type Status, useRaddan } from './hooks/useRaddan'
 
@@ -47,6 +48,7 @@ function Setup({
 }) {
   return (
     <main className="screen center">
+      <VoiceOrb status="listening" />
       <h1 className="logo">Raddan</h1>
       <p className="tagline">Tu asistente para usar internet solo con la voz.</p>
       <section className="card" aria-labelledby="setup-title">
@@ -153,6 +155,8 @@ export default function App() {
   const lastUser = [...log].reverse().find((e) => e.who === 'usuario')
   const lastRaddan = [...log].reverse().find((e) => e.who === 'raddan')
   const hasVideo = youtube.current !== null
+  // Nothing else on screen: the big orb takes the stage.
+  const isHome = !hasVideo && panel !== 'web' && youtube.results.length === 0
   const statusText = awaitingCommand && status === 'listening' ? 'Te escucho…' : STATUS_LABEL[status]
 
   return (
@@ -166,13 +170,19 @@ export default function App() {
       <header className={`topbar ${youtube.theater ? 'over-theater' : ''}`}>
         <h1 className="logo small">Raddan</h1>
         <div className={`status status-${status}`} role="status" aria-live="polite">
-          <span className="dot" aria-hidden="true" />
+          <VoiceOrb status={status} size="small" />
           {statusText}
         </div>
         <button type="button" className="secondary account-button" onClick={() => setView('cuenta')}>
           {session ? session.usuario.nombre : 'Cuenta'}
         </button>
       </header>
+
+      {isHome && (
+        <div className="hero">
+          <VoiceOrb status={status} />
+        </div>
+      )}
 
       <section className={`exchange ${youtube.theater ? 'over-theater' : ''}`} aria-live="polite">
         <p className={`heard ${hearing ? 'is-live' : ''}`}>

@@ -71,6 +71,9 @@ Las funciones concretas van en specs propias:
 - **CA-03.1** Cada comando ejecutado tiene una confirmación hablada breve (máximo 2 oraciones).
 - **CA-03.2** La pantalla muestra en letra grande lo que Raddan escuchó y lo que respondió.
 - **CA-03.3** Mientras Raddan habla, no interpreta su propia voz como un comando.
+- **CA-03.4** Un orbe animado muestra el estado de Raddan (escuchando, pensando, hablando, en pausa) con color
+  y movimiento distintos, siempre junto al texto del estado (nunca solo con color). Las animaciones se
+  desactivan si el sistema pide reducir el movimiento, y el modo alto contraste quita los efectos visuales.
 
 ### HU-04: Comandos del sistema
 **Como** usuario principal, **quiero** comandos básicos para manejar a Raddan,
