@@ -47,13 +47,18 @@ La prueba de favoritos lee de la **réplica de lectura** de PostgreSQL (RNF-20).
 Datos de `cache-frio.json`: la caché empezó vacía, se hicieron 18 consultas reales a YouTube y Wikipedia y
 después unas 7 300 consultas que ya estaban en caché.
 
-| | p50 | p95 |
+| Misma ejecución (`cache-frio.json`) | p50 | p95 |
 |---|---|---|
 | Sin caché (YouTube / Wikipedia) | 328 ms | 522 ms |
-| Con caché (Redis) | 6 a 9 ms | 18 ms |
+| Con caché (Redis) | 9 ms | 140 ms |
 
-Con caché, la respuesta es unas **30 veces más rápida** y no gasta cuota de la API de YouTube: 7 300 búsquedas
+Con caché, la mediana es unas **38 veces menor** y no gasta cuota de la API de YouTube: 7 300 búsquedas
 costaron 10 llamadas reales (≈ 1 000 de las 10 000 unidades diarias, en lugar de 730 000).
+
+El p95 con caché de esta ejecución (140 ms) incluye los primeros segundos, cuando el sistema todavía atendía
+las consultas reales a las API. Con la caché ya llena (`cache.json`, la prueba de la tabla anterior), la
+mediana es de 6 ms y el p95 de 18 ms. Las dos filas de la tabla salen de la misma ejecución para que la
+comparación sea justa.
 
 ## Escalado horizontal (HU-20)
 
@@ -67,13 +72,15 @@ de esas 300 peticiones pasaron exactamente 180 entre las 3 réplicas, porque el 
 
 | | 1 réplica | 3 réplicas |
 |---|---|---|
-| Peticiones atendidas | 46 570 | **54 583** (+17 %) |
-| Sin atender (saturación) | 25 951 | 17 927 (−31 %) |
+| Peticiones respondidas (con éxito o con error) | 46 570 | 54 583 (+17 %) |
+| Peticiones exitosas | 14 922 | **54 285** (3,6 veces más) |
+| No enviadas por saturación | 25 951 | 17 927 (−31 %) |
 | Latencia mediana | 1 003 ms | **10 ms** |
 | p95 | 15 001 ms | 6 140 ms |
-| Errores | 68 % | **0,55 %** |
+| Errores | 67,96 % | **0,55 %** |
 
-**Conclusión:** sin cambiar una línea de código, pasar de 1 a 3 réplicas bajó los errores de 68 % a 0,55 % y la
+**Conclusión:** sin cambiar una línea de código, pasar de 1 a 3 réplicas multiplicó por 3,6 las peticiones
+exitosas, bajó los errores de 68 % a 0,55 % y la
 latencia mediana de 1 s a 10 ms con la misma carga (RNF-29). El cuello de botella con una réplica es el gateway
 (un proceso de Python usa un solo núcleo). Con 3 réplicas tampoco se alcanzan los 1 200 por segundo del pico:
 ahí el límite pasa a ser la propia PC, que corre a la vez k6, Docker Desktop y los 9 contenedores.
