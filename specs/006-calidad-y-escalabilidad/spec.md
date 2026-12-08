@@ -75,9 +75,9 @@ arquitectura escala (constitución, principio 5; RNF-03).
 
 | ID | Categoría | Requerimiento | Cómo se verifica |
 |---|---|---|---|
-| RNF-21 | Mantenibilidad | Las pruebas E2E terminan en menos de 3 minutos en el CI | Duración del job |
-| RNF-22 | Escalabilidad | Con 3 réplicas, el throughput máximo sostenido es mayor que con 1 | Prueba de estrés documentada |
-| RNF-23 | Seguridad | El balanceador no expone los servicios internos ni acepta `X-Forwarded-For` del cliente | Revisión de configuración y prueba |
+| RNF-28 | Mantenibilidad | Las pruebas E2E terminan en menos de 3 minutos en el CI | Duración del job |
+| RNF-29 | Escalabilidad | Con 3 réplicas, el throughput máximo sostenido es mayor que con 1 | Prueba de estrés documentada |
+| RNF-30 | Seguridad | El balanceador no expone los servicios internos ni acepta `X-Forwarded-For` del cliente | Revisión de configuración y prueba |
 
 ## 6. Fuera de alcance
 

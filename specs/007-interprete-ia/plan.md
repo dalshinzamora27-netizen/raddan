@@ -71,6 +71,6 @@ validate() contra el catálogo ──▶ record_success, guardar en caché ─�
 |---|---|
 | `tests/test_llm_catalog.py` | CA-21.3, CA-21.4 |
 | `tests/test_circuit_breaker.py` | CA-22.3, CA-22.4, CA-22.5 |
-| `tests/test_claude_classifier.py` | CA-21.2, CA-21.4, RNF-25, RNF-26 (cliente falso, sin costo) |
+| `tests/test_claude_classifier.py` | CA-21.2, CA-21.4, RNF-32, RNF-33 (cliente falso, sin costo) |
 | `tests/test_hybrid_parser.py` | CA-21.1, CA-21.2, CA-21.5, CA-22.1, CA-22.2, CA-22.3 |
 | `tests/test_api.py` | CA-21.2 por HTTP, CA-22.6 |

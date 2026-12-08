@@ -1,4 +1,4 @@
-"""Intent classification with Claude (spec 007). Only the command text is sent (RNF-26)."""
+"""Intent classification with Claude (spec 007). Only the command text is sent (RNF-33)."""
 
 import asyncio
 import json

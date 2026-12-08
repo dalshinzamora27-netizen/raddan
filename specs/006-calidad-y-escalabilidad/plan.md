@@ -48,7 +48,7 @@ Navegador ──► nginx (edge, :8000) ──► gateway × N ──► assista
 | `comandos.js` | 200 usuarios dando comandos de voz: interpretar + registrar el comando, con pausas de 1 a 3 s | RNF-01 p95 < 300 ms; RNF-02 errores < 1 % |
 | `cache.js` | Calienta la caché con 10 temas de YouTube y 10 preguntas de Wikipedia (≤ 20 consultas externas), y después 200 usuarios piden esos temas con distintas frases | RNF-09 / RNF-17 p95 < 100 ms en aciertos; RNF-10 aciertos ≥ 70 % |
 | `favoritos.js` | 200 usuarios leyendo favoritos e historial (van a la réplica de lectura) | RNF-19 p95 < 150 ms |
-| `estres.js` | Tasa de llegada creciente sobre `/interpret` hasta saturar | Se registra el throughput máximo y el p95 (RNF-22) |
+| `estres.js` | Tasa de llegada creciente sobre `/interpret` hasta saturar | Se registra el throughput máximo y el p95 (RNF-29) |
 
 - `cache.js` también mide la diferencia con caché y sin caché: etiqueta las primeras consultas (MISS) y las
   siguientes (HIT) y reporta el p95 de cada grupo (CA-20.4).

@@ -9,7 +9,7 @@ Los JSON de esta carpeta son los resúmenes completos que guarda cada prueba (`h
 ## Pruebas E2E (HU-18)
 
 16 pruebas con Playwright en Chromium contra el stack real, con la voz simulada. Duran unos 15 s, lejos del
-límite de 3 minutos de RNF-21.
+límite de 3 minutos de RNF-28.
 
 | Archivo | Qué cubre |
 |---|---|
@@ -74,7 +74,7 @@ de esas 300 peticiones pasaron exactamente 180 entre las 3 réplicas, porque el 
 | Errores | 68 % | **0,55 %** |
 
 **Conclusión:** sin cambiar una línea de código, pasar de 1 a 3 réplicas bajó los errores de 68 % a 0,55 % y la
-latencia mediana de 1 s a 10 ms con la misma carga (RNF-22). El cuello de botella con una réplica es el gateway
+latencia mediana de 1 s a 10 ms con la misma carga (RNF-29). El cuello de botella con una réplica es el gateway
 (un proceso de Python usa un solo núcleo). Con 3 réplicas tampoco se alcanzan los 1 200 por segundo del pico:
 ahí el límite pasa a ser la propia PC, que corre a la vez k6, Docker Desktop y los 9 contenedores.
 

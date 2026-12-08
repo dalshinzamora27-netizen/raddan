@@ -53,4 +53,6 @@ Los servicios se comunican por HTTP/JSON. Cada contrato de API se define en Open
 - Código, variables y commits en inglés; specs, documentación e interfaz en español.
 - Commits con el formato Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).
 - Cada spec vive en `specs/NNN-nombre/` con `spec.md`, `plan.md` y `tasks.md`.
+- Los identificadores HU, CA, RF y RNF son únicos en todo el proyecto: una spec nueva continúa desde el
+  número más alto ya usado en cualquier otra spec, aunque esa spec siga pendiente.
 - Las claves y secretos van solo en variables de entorno, nunca en el repositorio.

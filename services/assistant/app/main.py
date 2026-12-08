@@ -24,7 +24,7 @@ def build_parser() -> tuple[HybridParser, object | None]:
     from app.domain.circuit_breaker import CircuitBreaker
 
     redis = Redis.from_url(redis_url, socket_timeout=0.5, socket_connect_timeout=0.5)
-    # No SDK retries: a retry would break the time limit (RNF-25); the breaker handles failures.
+    # No SDK retries: a retry would break the time limit (RNF-32); the breaker handles failures.
     client = anthropic.AsyncAnthropic(max_retries=0)
     classifier = ClaudeIntentClassifier(
         client,

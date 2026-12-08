@@ -1,4 +1,4 @@
-"""Claude adapter with a fake client: no network, no cost (spec 007, HU-21 and RNF-25/26)."""
+"""Claude adapter with a fake client: no network, no cost (spec 007, HU-21 and RNF-32/33)."""
 
 import asyncio
 import json

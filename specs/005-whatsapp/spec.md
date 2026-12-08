@@ -20,28 +20,28 @@ Que el usuario principal pueda preparar un mensaje de WhatsApp a un contacto sol
 
 ## 3. Historias de usuario y criterios de aceptación
 
-### HU-18: Contactos (acompañante)
-- **CA-18.1** El acompañante registra contactos con un nombre corto ("mamá", "Luis") y un número con
+### HU-23: Contactos (acompañante)
+- **CA-23.1** El acompañante registra contactos con un nombre corto ("mamá", "Luis") y un número con
   código de país, desde la pantalla de configuración.
-- **CA-18.2** Los contactos se guardan como favoritos de tipo `contacto` (spec 004).
+- **CA-23.2** Los contactos se guardan como favoritos de tipo `contacto` (spec 004).
 
-### HU-19: Preparar un mensaje por voz
-- **CA-19.1** Cuando el usuario dice "Raddan, manda un WhatsApp a mamá diciendo que llego tarde",
+### HU-24: Preparar un mensaje por voz
+- **CA-24.1** Cuando el usuario dice "Raddan, manda un WhatsApp a mamá diciendo que llego tarde",
   Raddan responde "Mensaje para mamá: 'llego tarde'. ¿Lo envío? Di sí o no".
-- **CA-19.2** Si el usuario dice "sí", se abre WhatsApp en una pestaña nueva con el chat y el mensaje listos.
-- **CA-19.3** Si dice "no" o "cancela", no se abre nada y Raddan confirma "Mensaje cancelado".
-- **CA-19.4** Si el contacto no existe, Raddan dice "No tengo a [nombre] en tus contactos" y lee los contactos disponibles.
+- **CA-24.2** Si el usuario dice "sí", se abre WhatsApp en una pestaña nueva con el chat y el mensaje listos.
+- **CA-24.3** Si dice "no" o "cancela", no se abre nada y Raddan confirma "Mensaje cancelado".
+- **CA-24.4** Si el contacto no existe, Raddan dice "No tengo a [nombre] en tus contactos" y lee los contactos disponibles.
 
 ## 4. Requerimientos funcionales
 
 | ID | Requerimiento | Historias |
 |---|---|---|
-| RF-23 | El servicio de asistente reconoce `whatsapp_enviar` y extrae `contacto` y `mensaje` | HU-19 |
-| RF-24 | El frontend busca el contacto entre los favoritos, pide confirmación y arma el enlace `wa.me` con el mensaje codificado | HU-19 |
+| RF-31 | El servicio de asistente reconoce `whatsapp_enviar` y extrae `contacto` y `mensaje` | HU-24 |
+| RF-32 | El frontend busca el contacto entre los favoritos, pide confirmación y arma el enlace `wa.me` con el mensaje codificado | HU-24 |
 
 ## 5. Requerimientos no funcionales
 
 | ID | Categoría | Requerimiento | Cómo se verifica |
 |---|---|---|---|
-| RNF-25 | Privacidad | Los números de teléfono solo los ve su dueño y no se registran en el historial de comandos | Prueba de integración |
-| RNF-26 | Seguridad | El mensaje se codifica en la URL (`encodeURIComponent`) para evitar inyección | Prueba unitaria |
+| RNF-35 | Privacidad | Los números de teléfono solo los ve su dueño y no se registran en el historial de comandos | Prueba de integración |
+| RNF-36 | Seguridad | El mensaje se codifica en la URL (`encodeURIComponent`) para evitar inyección | Prueba unitaria |

@@ -73,7 +73,7 @@ Todas las intenciones de las specs 001 a 004, **menos** las de CA-21.4. Parámet
 | RF-28 | El servicio de asistente combina reglas e IA: reglas primero, IA solo para `desconocido` | HU-21 |
 | RF-29 | La salida de la IA se valida contra el catálogo y los tipos de la sección 4 | HU-21 |
 | RF-30 | Circuit breaker compartido en Redis con estados cerrado, abierto y medio abierto | HU-22 |
-| RNF-24 | Costo: la IA no se llama para frases que las reglas ya entienden ni para frases repetidas (caché 24 h) | HU-21 |
-| RNF-25 | Latencia: la llamada a la IA tiene un límite de 4 s y no se reintenta | HU-22 |
-| RNF-26 | Privacidad: a la IA solo se envía el texto del comando, nunca datos de la cuenta | HU-21 |
-| RNF-27 | Seguridad: la clave de la API va solo en variables de entorno | HU-22 |
+| RNF-31 | Costo: la IA no se llama para frases que las reglas ya entienden ni para frases repetidas (caché 24 h) | HU-21 |
+| RNF-32 | Latencia: la llamada a la IA tiene un límite de 4 s y no se reintenta | HU-22 |
+| RNF-33 | Privacidad: a la IA solo se envía el texto del comando, nunca datos de la cuenta | HU-21 |
+| RNF-34 | Seguridad: la clave de la API va solo en variables de entorno | HU-22 |

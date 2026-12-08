@@ -1,4 +1,4 @@
-// RNF-22 / CA-20.4: increasing arrival rate on /interpret until the system saturates.
+// RNF-29 / CA-20.4: increasing arrival rate on /interpret until the system saturates.
 // Run it with 1 replica and with 3 replicas and compare the throughput reached:
 //   docker compose -f docker-compose.yml -f docker-compose.loadtest.yml up -d --scale gateway=1 --scale assistant=1
 //   k6 run -e REPLICAS=1 load/estres.js
