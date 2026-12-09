@@ -48,11 +48,10 @@ async def test_request_sends_only_the_phrase_with_structured_output() -> None:
     client = FakeClient(answer(GOOD))
     await ClaudeIntentClassifier(client).classify("pon algo de Los Kjarkas")
     request = client.requests[0]
-    assert request["model"] == "claude-opus-5-5"
+    assert request["model"] == "claude-haiku-5-5"
     assert request["messages"] == [{"role": "user", "content": "pon algo de Los Kjarkas"}]
     assert request["output_config"]["format"]["type"] == "json_schema"
     assert request["output_config"]["effort"] == "low"
-    assert request["fallbacks"] == "default"
 
 
 async def test_haiku_requests_skip_server_side_fallback() -> None:
@@ -60,6 +59,13 @@ async def test_haiku_requests_skip_server_side_fallback() -> None:
     await ClaudeIntentClassifier(client, model="claude-haiku-5-5").classify("hola")
     assert "fallbacks" not in client.requests[0]
     assert "betas" not in client.requests[0]
+
+
+async def test_opus_requests_use_server_side_fallback() -> None:
+    client = FakeClient(answer(GOOD))
+    await ClaudeIntentClassifier(client, model="claude-opus-5-5").classify("hola")
+    assert client.requests[0]["fallbacks"] == "default"
+    assert client.requests[0]["betas"] == ["server-side-fallback-2026-07-01"]
 
 
 async def test_forbidden_intent_from_model_becomes_unknown() -> None:

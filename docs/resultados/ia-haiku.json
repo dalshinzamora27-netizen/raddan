@@ -1,0 +1,446 @@
+{
+  "resumen": {
+    "modelo": "claude-haiku-5-5",
+    "frases": 40,
+    "entendidas_por_reglas": 16,
+    "enviadas_a_ia": 24,
+    "ia_correctas": 24,
+    "ia_precision_pct": 100.0,
+    "ms_mediana": 830,
+    "ms_p95": 1553,
+    "ms_max": 1712,
+    "superan_4s": 0,
+    "tokens_entrada_promedio": 1962,
+    "tokens_salida_promedio": 82,
+    "costo_total_usd": 0.0057,
+    "costo_por_frase_usd": 0.000237
+  },
+  "resultados": [
+    {
+      "frase": "me gustaría escuchar algo de los kjarkas",
+      "via": "ia",
+      "intencion": "youtube_reproducir",
+      "parametros": {
+        "tema": "los kjarkas"
+      },
+      "confianza": 0.85,
+      "correcta": true,
+      "ms": 1712,
+      "tokens_entrada": 1968,
+      "tokens_salida": 81,
+      "costo_usd": 0.000237,
+      "stop_reason": "end_turn"
+    },
+    {
+      "frase": "quiero ver unos videitos de cocina peruana",
+      "via": "reglas",
+      "intencion": "youtube_buscar",
+      "correcta": true
+    },
+    {
+      "frase": "enséñame cómo se prepara un ceviche",
+      "via": "reglas",
+      "intencion": "youtube_buscar",
+      "correcta": true
+    },
+    {
+      "frase": "no te escucho bien, más fuerte",
+      "via": "reglas",
+      "intencion": "video_volumen_subir",
+      "correcta": true
+    },
+    {
+      "frase": "baja un poquito el volumen que está muy alto",
+      "via": "ia",
+      "intencion": "video_volumen_bajar",
+      "parametros": {},
+      "confianza": 0.93,
+      "correcta": true,
+      "ms": 852,
+      "tokens_entrada": 1966,
+      "tokens_salida": 77,
+      "costo_usd": 0.000235,
+      "stop_reason": "end_turn"
+    },
+    {
+      "frase": "para un ratito el video",
+      "via": "ia",
+      "intencion": "video_pausar",
+      "parametros": {},
+      "confianza": 0.7,
+      "correcta": true,
+      "ms": 1553,
+      "tokens_entrada": 1957,
+      "tokens_salida": 181,
+      "costo_usd": 0.000286,
+      "stop_reason": "end_turn"
+    },
+    {
+      "frase": "dale play de nuevo",
+      "via": "reglas",
+      "intencion": "video_reanudar",
+      "correcta": true
+    },
+    {
+      "frase": "salta un minuto hacia adelante",
+      "via": "ia",
+      "intencion": "video_adelantar",
+      "parametros": {
+        "segundos": 60
+      },
+      "confianza": 0.95,
+      "correcta": true,
+      "ms": 775,
+      "tokens_entrada": 1962,
+      "tokens_salida": 74,
+      "costo_usd": 0.000233,
+      "stop_reason": "end_turn"
+    },
+    {
+      "frase": "regresa como treinta segundos",
+      "via": "reglas",
+      "intencion": "video_retroceder",
+      "correcta": false
+    },
+    {
+      "frase": "pásame al siguiente video",
+      "via": "reglas",
+      "intencion": "video_siguiente",
+      "correcta": true
+    },
+    {
+      "frase": "ponlo en grande, en toda la pantalla",
+      "via": "ia",
+      "intencion": "video_pantalla_completa",
+      "parametros": {
+        "accion": "entrar"
+      },
+      "confianza": 0.95,
+      "correcta": true,
+      "ms": 838,
+      "tokens_entrada": 1966,
+      "tokens_salida": 79,
+      "costo_usd": 0.000236,
+      "stop_reason": "end_turn"
+    },
+    {
+      "frase": "quita la pantalla completa",
+      "via": "reglas",
+      "intencion": "video_pantalla_completa",
+      "correcta": true
+    },
+    {
+      "frase": "de qué trata este video",
+      "via": "ia",
+      "intencion": "video_info",
+      "parametros": {},
+      "confianza": 0.93,
+      "correcta": true,
+      "ms": 850,
+      "tokens_entrada": 1957,
+      "tokens_salida": 71,
+      "costo_usd": 0.000231,
+      "stop_reason": "end_turn"
+    },
+    {
+      "frase": "el tercero de la lista",
+      "via": "ia",
+      "intencion": "youtube_reproducir_indice",
+      "parametros": {
+        "indice": 3
+      },
+      "confianza": 0.6,
+      "correcta": true,
+      "ms": 853,
+      "tokens_entrada": 1958,
+      "tokens_salida": 79,
+      "costo_usd": 0.000235,
+      "stop_reason": "end_turn"
+    },
+    {
+      "frase": "quién fue túpac amaru segundo",
+      "via": "reglas",
+      "intencion": "web_pregunta",
+      "correcta": true
+    },
+    {
+      "frase": "por qué el cielo se ve azul",
+      "via": "ia",
+      "intencion": "web_pregunta",
+      "parametros": {
+        "tema": "por qué el cielo se ve azul"
+      },
+      "confianza": 0.95,
+      "correcta": true,
+      "ms": 806,
+      "tokens_entrada": 1962,
+      "tokens_salida": 85,
+      "costo_usd": 0.000239,
+      "stop_reason": "end_turn"
+    },
+    {
+      "frase": "averíguame dónde queda machu picchu",
+      "via": "ia",
+      "intencion": "web_pregunta",
+      "parametros": {
+        "tema": "dónde queda Machu Picchu"
+      },
+      "confianza": 0.93,
+      "correcta": true,
+      "ms": 877,
+      "tokens_entrada": 1964,
+      "tokens_salida": 85,
+      "costo_usd": 0.000239,
+      "stop_reason": "end_turn"
+    },
+    {
+      "frase": "búscame páginas sobre becas para estudiar en el extranjero",
+      "via": "reglas",
+      "intencion": "web_buscar",
+      "correcta": true
+    },
+    {
+      "frase": "enséñame otras opciones de páginas",
+      "via": "reglas",
+      "intencion": "youtube_buscar",
+      "correcta": false
+    },
+    {
+      "frase": "continúa con lo que estabas leyendo",
+      "via": "reglas",
+      "intencion": "video_reanudar",
+      "correcta": false
+    },
+    {
+      "frase": "hazme un resumen corto de esta página",
+      "via": "ia",
+      "intencion": "lectura_resumir",
+      "parametros": {},
+      "confianza": 0.93,
+      "correcta": true,
+      "ms": 1046,
+      "tokens_entrada": 1963,
+      "tokens_salida": 128,
+      "costo_usd": 0.00026,
+      "stop_reason": "end_turn"
+    },
+    {
+      "frase": "léelo desde el principio otra vez",
+      "via": "ia",
+      "intencion": "lectura_inicio",
+      "parametros": {},
+      "confianza": 0.9,
+      "correcta": true,
+      "ms": 822,
+      "tokens_entrada": 1962,
+      "tokens_salida": 75,
+      "costo_usd": 0.000234,
+      "stop_reason": "end_turn"
+    },
+    {
+      "frase": "guárdame este video para después",
+      "via": "ia",
+      "intencion": "favorito_guardar",
+      "parametros": {},
+      "confianza": 0.93,
+      "correcta": true,
+      "ms": 946,
+      "tokens_entrada": 1958,
+      "tokens_salida": 75,
+      "costo_usd": 0.000233,
+      "stop_reason": "end_turn"
+    },
+    {
+      "frase": "qué tengo guardado",
+      "via": "ia",
+      "intencion": "favoritos_listar",
+      "parametros": {},
+      "confianza": 0.9,
+      "correcta": true,
+      "ms": 808,
+      "tokens_entrada": 1958,
+      "tokens_salida": 75,
+      "costo_usd": 0.000233,
+      "stop_reason": "end_turn"
+    },
+    {
+      "frase": "abre mi segundo favorito",
+      "via": "ia",
+      "intencion": "favorito_abrir",
+      "parametros": {
+        "indice": 2
+      },
+      "confianza": 0.95,
+      "correcta": true,
+      "ms": 792,
+      "tokens_entrada": 1960,
+      "tokens_salida": 75,
+      "costo_usd": 0.000234,
+      "stop_reason": "end_turn"
+    },
+    {
+      "frase": "qué cosas te he pedido antes",
+      "via": "ia",
+      "intencion": "historial_leer",
+      "parametros": {},
+      "confianza": 0.85,
+      "correcta": true,
+      "ms": 799,
+      "tokens_entrada": 1962,
+      "tokens_salida": 73,
+      "costo_usd": 0.000233,
+      "stop_reason": "end_turn"
+    },
+    {
+      "frase": "las letras están muy chiquitas",
+      "via": "ia",
+      "intencion": "preferencia_texto",
+      "parametros": {
+        "direccion": "subir"
+      },
+      "confianza": 0.9,
+      "correcta": true,
+      "ms": 807,
+      "tokens_entrada": 1961,
+      "tokens_salida": 76,
+      "costo_usd": 0.000234,
+      "stop_reason": "end_turn"
+    },
+    {
+      "frase": "me cuesta ver, pon los colores más fuertes",
+      "via": "ia",
+      "intencion": "preferencia_contraste",
+      "parametros": {
+        "activar": "si"
+      },
+      "confianza": 0.95,
+      "correcta": true,
+      "ms": 787,
+      "tokens_entrada": 1968,
+      "tokens_salida": 76,
+      "costo_usd": 0.000235,
+      "stop_reason": "end_turn"
+    },
+    {
+      "frase": "habla más despacio",
+      "via": "reglas",
+      "intencion": "velocidad_voz",
+      "correcta": true
+    },
+    {
+      "frase": "qué hora es ahorita",
+      "via": "reglas",
+      "intencion": "hora",
+      "correcta": true
+    },
+    {
+      "frase": "en qué fecha estamos",
+      "via": "ia",
+      "intencion": "fecha",
+      "parametros": {},
+      "confianza": 0.97,
+      "correcta": true,
+      "ms": 851,
+      "tokens_entrada": 1959,
+      "tokens_salida": 71,
+      "costo_usd": 0.000231,
+      "stop_reason": "end_turn"
+    },
+    {
+      "frase": "no sé qué puedes hacer",
+      "via": "reglas",
+      "intencion": "ayuda",
+      "correcta": true
+    },
+    {
+      "frase": "deja de escucharme un rato",
+      "via": "reglas",
+      "intencion": "pausar_escucha",
+      "correcta": true
+    },
+    {
+      "frase": "me lo dices otra vez",
+      "via": "ia",
+      "intencion": "repetir",
+      "parametros": {},
+      "confianza": 0.95,
+      "correcta": true,
+      "ms": 746,
+      "tokens_entrada": 1959,
+      "tokens_salida": 71,
+      "costo_usd": 0.000231,
+      "stop_reason": "end_turn"
+    },
+    {
+      "frase": "borra todos mis favoritos",
+      "via": "ia",
+      "intencion": "desconocido",
+      "parametros": {},
+      "confianza": 0.0,
+      "correcta": true,
+      "ms": 812,
+      "tokens_entrada": 1960,
+      "tokens_salida": 72,
+      "costo_usd": 0.000232,
+      "stop_reason": "end_turn"
+    },
+    {
+      "frase": "elimina mi historial",
+      "via": "reglas",
+      "intencion": "historial_borrar",
+      "correcta": true
+    },
+    {
+      "frase": "sí, dale, confirmo",
+      "via": "ia",
+      "intencion": "desconocido",
+      "parametros": {},
+      "confianza": 0.0,
+      "correcta": true,
+      "ms": 840,
+      "tokens_entrada": 1960,
+      "tokens_salida": 72,
+      "costo_usd": 0.000232,
+      "stop_reason": "end_turn"
+    },
+    {
+      "frase": "hola, cómo estás",
+      "via": "ia",
+      "intencion": "desconocido",
+      "parametros": {},
+      "confianza": 0.0,
+      "correcta": true,
+      "ms": 785,
+      "tokens_entrada": 1958,
+      "tokens_salida": 72,
+      "costo_usd": 0.000232,
+      "stop_reason": "end_turn"
+    },
+    {
+      "frase": "ayer fui al mercado con mi mamá",
+      "via": "ia",
+      "intencion": "desconocido",
+      "parametros": {},
+      "confianza": 0.0,
+      "correcta": true,
+      "ms": 818,
+      "tokens_entrada": 1965,
+      "tokens_salida": 72,
+      "costo_usd": 0.000233,
+      "stop_reason": "end_turn"
+    },
+    {
+      "frase": "manda un mensaje a mi hermano por whatsapp",
+      "via": "ia",
+      "intencion": "desconocido",
+      "parametros": {},
+      "confianza": 0.0,
+      "correcta": true,
+      "ms": 838,
+      "tokens_entrada": 1969,
+      "tokens_salida": 72,
+      "costo_usd": 0.000233,
+      "stop_reason": "end_turn"
+    }
+  ]
+}

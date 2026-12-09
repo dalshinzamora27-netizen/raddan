@@ -9,4 +9,6 @@
 - [x] T-07 Variables opcionales en `docker-compose.yml` y `.env.example`
 - [x] T-08 Pruebas con cliente falso y Redis falso (217 pruebas del servicio en verde)
 - [x] T-09 Verificar que el contenedor arranca sin clave (`"ia": "desactivado"`)
-- [ ] T-10 Probar con una clave real (requiere comprar créditos en la consola de Anthropic)
+- [x] T-10 Probar con una clave real: `scripts/evaluar_ia.py` con 40 frases en Haiku 5.5 y Opus 5.5
+  (resultados en `docs/resultados/ia-haiku.json` e `ia-opus.json`)
+- [x] T-11 Modelo por defecto `claude-haiku-5-5` en el código, `docker-compose.yml` y `.env.example`

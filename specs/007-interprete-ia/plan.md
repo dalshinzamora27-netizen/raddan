@@ -50,9 +50,15 @@ validate() contra el catálogo ──▶ record_success, guardar en caché ─�
   del usuario. El breaker se encarga de los fallos repetidos.
 - **Rechazo o respuesta cortada** (`stop_reason` distinto de `end_turn`) se trata como `desconocido`, no
   como fallo: no es una caída del servicio y no debe abrir el circuito.
-- **Modelo configurable** con `ANTHROPIC_MODEL` (por defecto `claude-opus-5-5`, esfuerzo `low`).
-  `claude-haiku-5-5` es más rápido y más barato. Para Opus se activa el *fallback* del lado del servidor
-  (`fallbacks: "default"`), que repite la petición en otro modelo si el primero la rechaza.
+- **Modelo configurable** con `ANTHROPIC_MODEL` (por defecto `claude-haiku-5-5`, esfuerzo `low`). La
+  evaluación real de la T-10 (spec, sección 6) mostró la misma precisión que `claude-opus-5-5` con menos
+  de la mitad de la latencia y unas 40 veces menos costo. Si se configura Opus, se activa el *fallback*
+  del lado del servidor (`fallbacks: "default"`), que repite la petición en otro modelo si el primero la
+  rechaza.
+- **Las reglas siguen teniendo prioridad aunque se equivoquen.** La evaluación encontró frases que las
+  reglas interpretan mal con confianza 1.0 ("enséñame otras opciones de páginas" se toma como búsqueda de
+  videos), y en esos casos la IA no se consulta. Se acepta por ahora: corregir esas reglas es trabajo de
+  las specs 001 a 003.
 - **Caché de 24 h** por frase normalizada: los comandos se repiten mucho; ahorra costo y latencia.
   Los fallos no se guardan en caché.
 
@@ -61,7 +67,7 @@ validate() contra el catálogo ──▶ record_success, guardar en caché ─�
 | Variable | Por defecto | Uso |
 |---|---|---|
 | `ANTHROPIC_API_KEY` | vacío | Sin ella, solo reglas |
-| `ANTHROPIC_MODEL` | `claude-opus-5-5` | Modelo de Claude |
+| `ANTHROPIC_MODEL` | `claude-haiku-5-5` | Modelo de Claude |
 | `LLM_TIMEOUT_SECONDS` | `4` | Tiempo límite por llamada |
 | `REDIS_URL` | `redis://redis:6379/0` | Caché y circuit breaker |
 

@@ -8,7 +8,8 @@ import anthropic
 from app.domain.intents import Intent
 from app.domain.llm_catalog import ALLOWED_INTENTS, output_schema, validate
 
-DEFAULT_MODEL = "claude-opus-5-5"
+# Same accuracy as Opus in the real evaluation, half the latency, ~40x cheaper (spec 007, section 6).
+DEFAULT_MODEL = "claude-haiku-5-5"
 
 SYSTEM_PROMPT = f"""Eres el intérprete de comandos de Raddan, un asistente web controlado por voz para \
 personas que no pueden usar teclado ni ratón. Recibes una frase en español (Perú) transcrita por \

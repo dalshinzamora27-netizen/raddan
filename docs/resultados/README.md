@@ -92,6 +92,26 @@ eliminados, y nginx esperaba 3 s por cada uno. Se corrigió en `infra/nginx/ngin
 que falla queda fuera 10 s (`max_fails`) y hasta 3 intentos en otras réplicas. Las peticiones que ya llegaron a
 una réplica nunca se reenvían.
 
+## Intérprete con IA contra la API real (spec 007, T-10)
+
+Medido el 9 de diciembre de 2026 con `services/assistant/scripts/evaluar_ia.py`: 40 frases dichas de otra
+forma. Las reglas entienden 16 y las otras 24 van a la IA, como en producción. Detalle en `ia-haiku.json` e
+`ia-opus.json`.
+
+| Modelo | Aciertos de la IA | Mediana | p95 | Máximo | Costo por frase |
+|---|---|---|---|---|---|
+| Haiku 5.5 | 24 de 24 | 830 ms | 1 553 ms | 1 712 ms | 0,00024 USD |
+| Opus 5.5 | 24 de 24 | 1 866 ms | 3 447 ms | 3 558 ms | 0,0094 USD |
+
+- Ninguna frase superó el límite de 4 s (RNF-32), aunque Opus quedó cerca. Por eso el modelo por defecto es
+  Haiku 5.5: acierta igual, responde en menos de la mitad del tiempo y cuesta unas 40 veces menos.
+- **Autonomía:** con la IA, el sistema entiende al primer intento 37 de 40 frases (92,5 %, meta ≥ 85 %);
+  solo con reglas, 18 de 40 (45 %).
+- La IA rechazó correctamente borrar favoritos, confirmar acciones, la conversación y pedir WhatsApp.
+- **Hallazgo:** las 3 frases fallidas las interpretaron mal las reglas con confianza total (por ejemplo,
+  "enséñame otras opciones de páginas" se tomó como búsqueda de videos), así que la IA no se consultó.
+- **Caché:** la misma frase repetida respondió en 2 ms en lugar de 2,5 s (CA-21.5).
+
 ## Cómo repetir las pruebas
 
 ```bash

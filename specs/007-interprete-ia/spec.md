@@ -3,8 +3,8 @@
 | Campo | Valor |
 |---|---|
 | Estado | Implementada |
-| Versión | 1.0 |
-| Fecha | 2026-12-07 |
+| Versión | 1.1 |
+| Fecha | 2026-12-09 |
 | Depende de | `specs/constitucion.md`, `specs/001-nucleo-voz/spec.md` (RF-03, ADR-05) |
 
 ## 1. Problema
@@ -68,12 +68,27 @@ Todas las intenciones de las specs 001 a 004, **menos** las de CA-21.4. Parámet
 
 ## 5. Requerimientos
 
-| ID | Requerimiento | Historias |
-|---|---|---|
-| RF-28 | El servicio de asistente combina reglas e IA: reglas primero, IA solo para `desconocido` | HU-21 |
-| RF-29 | La salida de la IA se valida contra el catálogo y los tipos de la sección 4 | HU-21 |
-| RF-30 | Circuit breaker compartido en Redis con estados cerrado, abierto y medio abierto | HU-22 |
-| RNF-31 | Costo: la IA no se llama para frases que las reglas ya entienden ni para frases repetidas (caché 24 h) | HU-21 |
-| RNF-32 | Latencia: la llamada a la IA tiene un límite de 4 s y no se reintenta | HU-22 |
-| RNF-33 | Privacidad: a la IA solo se envía el texto del comando, nunca datos de la cuenta | HU-21 |
-| RNF-34 | Seguridad: la clave de la API va solo en variables de entorno | HU-22 |
+| ID | Requerimiento | Historias | Verificación |
+|---|---|---|---|
+| RF-28 | El servicio de asistente combina reglas e IA: reglas primero, IA solo para `desconocido` | HU-21 | Prueba unitaria |
+| RF-29 | La salida de la IA se valida contra el catálogo y los tipos de la sección 4 | HU-21 | Prueba unitaria |
+| RF-30 | Circuit breaker compartido en Redis con estados cerrado, abierto y medio abierto | HU-22 | Prueba unitaria |
+| RNF-31 | Costo: la IA no se llama para frases que las reglas ya entienden ni para frases repetidas (caché 24 h) | HU-21 | Prueba unitaria (CA-21.1, CA-21.5) |
+| RNF-32 | Latencia: la llamada a la IA tiene un límite de 4 s y no se reintenta | HU-22 | Prueba unitaria y evaluación real: ninguna frase supera 4 s |
+| RNF-33 | Privacidad: a la IA solo se envía el texto del comando, nunca datos de la cuenta | HU-21 | Prueba unitaria de la petición enviada |
+| RNF-34 | Seguridad: la clave de la API va solo en variables de entorno | HU-22 | Revisión: `.env` está en `.gitignore` y la clave se lee de `ANTHROPIC_API_KEY` |
+
+## 6. Modelo por defecto y evaluación con la API real
+
+El modelo por defecto es **Claude Haiku 5.5** (`claude-haiku-5-5`); se puede cambiar con `ANTHROPIC_MODEL`.
+La decisión se tomó con la evaluación de la tarea T-10 (`services/assistant/scripts/evaluar_ia.py`):
+40 frases dichas de otra forma, de las que 24 no las entienden las reglas y llegan a la IA.
+
+| Modelo | Aciertos de la IA | Mediana | p95 | Costo por frase |
+|---|---|---|---|---|
+| Haiku 5.5 | 24 de 24 | 830 ms | 1 553 ms | 0,00024 USD |
+| Opus 5.5 | 24 de 24 | 1 866 ms | 3 447 ms | 0,0094 USD |
+
+Los dos aciertan igual, pero Haiku responde en menos de la mitad del tiempo, queda lejos del límite de
+4 s de RNF-32 y cuesta unas 40 veces menos. Con la IA, el sistema entiende al primer intento el 92,5 % de
+las 40 frases (meta de autonomía ≥ 85 %, spec 001); solo con reglas, el 45 %.
