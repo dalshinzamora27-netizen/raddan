@@ -128,6 +128,7 @@ export function useRaddan() {
   const videoBlocked = useRef(false)
   const player = useRef<YouTubeController | null>(null)
   const playerContainer = useRef<HTMLDivElement | null>(null)
+  const stageRef = useRef<HTMLDivElement | null>(null)
   const unduckTimer = useRef<number | undefined>(undefined)
 
   const setYoutube = useCallback((next: YoutubeState) => {
@@ -484,6 +485,7 @@ export function useRaddan() {
           case 'favoritos_listar': {
             const list = await listFavorites()
             setFavorites(list)
+            setPanel('favoritos') // spec 008, CA-25.5: the favorites take the stage
             return say(describeFavorites(list))
           }
           case 'favorito_abrir':
@@ -525,7 +527,23 @@ export function useRaddan() {
         throw error
       }
     },
-    [askConfirmation, currentFavorites, playFavorite, resolveConfirmation, say, setFavorites, updatePreferences],
+    [askConfirmation, currentFavorites, playFavorite, resolveConfirmation, say, setFavorites, setPanel, updatePreferences],
+  )
+
+  // Spec 008, HU-26: the stage is the only part of the screen that can scroll.
+  const scrollStage = useCallback(
+    (direction: unknown) => {
+      const stage = stageRef.current
+      const down = direction !== 'subir'
+      if (!stage) return say(down ? MESSAGES.atEnd : MESSAGES.atStart)
+      const atEdge = down
+        ? stage.scrollTop + stage.clientHeight >= stage.scrollHeight - 2
+        : stage.scrollTop <= 2
+      if (atEdge) return say(down ? MESSAGES.atEnd : MESSAGES.atStart)
+      stage.scrollBy({ top: (down ? 1 : -1) * stage.clientHeight * 0.8, behavior: 'smooth' })
+      return say(down ? MESSAGES.scrolledDown : MESSAGES.scrolledUp)
+    },
+    [say],
   )
 
   // ---- Commands ---------------------------------------------------------------------------------
@@ -563,6 +581,10 @@ export function useRaddan() {
         intentName = intent.intencion
 
         ok = intent.intencion !== 'desconocido'
+        if (intent.intencion === 'desplazar') {
+          await scrollStage(intent.parametros.direccion)
+          return
+        }
         if (isAccountIntent(intent.intencion)) {
           await runAccount(intent)
           return
@@ -600,7 +622,7 @@ export function useRaddan() {
         }
       }
     },
-    [addLog, idleStatus, runAccount, runWeb, runYoutube, say, updatePreferences],
+    [addLog, idleStatus, runAccount, runWeb, runYoutube, say, scrollStage, updatePreferences],
   )
 
   const handlePhrase = useCallback(
@@ -776,6 +798,7 @@ export function useRaddan() {
     web,
     panel,
     playerContainer,
+    stageRef,
     start,
     unlock,
     playIndex,

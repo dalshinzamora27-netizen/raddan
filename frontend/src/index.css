@@ -187,13 +187,11 @@ body {
 }
 
 .hints {
-  color: var(--muted);
-}
-
-.hints ul {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0.75rem;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -203,24 +201,6 @@ body {
   border: 2px dashed var(--border);
   border-radius: 0.75rem;
   color: var(--text);
-}
-
-.history {
-  margin-top: 2rem;
-  color: var(--muted);
-}
-
-.history summary {
-  cursor: pointer;
-  font-weight: 700;
-}
-
-.history li {
-  margin: 0.4rem 0;
-}
-
-.history li.raddan strong {
-  color: var(--accent);
 }
 
 /* YouTube player (spec 002) */
@@ -846,12 +826,6 @@ body {
   box-shadow: 0 0 3rem var(--glow);
 }
 
-.hero {
-  display: grid;
-  place-items: center;
-  margin: 2.5rem 0 0;
-}
-
 /* The orb: a glowing core with two rings. Colour, motion and the status text say the same thing. */
 .orb {
   --orb: var(--accent);
@@ -983,4 +957,412 @@ body {
 
 .alto-contraste .orb {
   --orb: #ffe600;
+}
+/* ───────── One screen (spec 008): the main screen is exactly the window; only the stage scrolls ───────── */
+.screen.app {
+  max-width: 1400px;
+  height: 100vh;
+  height: 100dvh;
+  padding: 0.9rem 1.5rem 1rem;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.9rem;
+  overflow: hidden;
+}
+
+.app .logo.small {
+  font-size: 1.8rem;
+}
+
+.app .status {
+  padding: 0.35rem 1rem;
+  font-size: 1.1rem;
+}
+
+.app .account-button {
+  padding: 0.5rem 1.1rem;
+}
+
+/* The stage: one view at a time (CA-25.2). */
+.stage {
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1rem;
+  scrollbar-width: thin;
+}
+
+.stage-home,
+.stage-video {
+  align-content: stretch;
+}
+
+.stage > section,
+.stage > article {
+  min-width: 0;
+}
+
+/* Video with its list beside it (CA-25.3). */
+.stage-video {
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 22rem);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.stage-video .player {
+  grid-column: 1;
+  grid-row: 1;
+  height: 100%;
+  margin: 0;
+  aspect-ratio: auto;
+}
+
+.stage-video .side-list {
+  grid-column: 2;
+  grid-row: 1;
+  overflow: auto;
+}
+
+/* Reading or favorites with a video loaded: the video stays visible, small, on the right. */
+.stage-web.has-video,
+.stage-favoritos.has-video {
+  grid-template-columns: minmax(0, 1fr) 16rem;
+}
+
+.stage-web.has-video .player,
+.stage-favoritos.has-video .player {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+}
+
+.stage-web.has-video > :not(.player),
+.stage-favoritos.has-video > :not(.player) {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.stage .player {
+  margin: 0;
+}
+
+/* Waiting view (CA-25.6). */
+.home {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+.home p {
+  margin: 0;
+}
+
+.home .orb-large {
+  width: 9rem;
+  height: 9rem;
+  margin-bottom: 0;
+}
+
+/* Video results: five cards in one row at the normal text size; fewer, wider ones when the text is larger. */
+.app .results {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+.app .results:not(.compact) .result-meta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.app .result {
+  padding-bottom: 0.6rem;
+}
+
+.app .result-title {
+  display: -webkit-box;
+  padding: 0.6rem 0.9rem 0.2rem;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.app .result-meta {
+  padding: 0 0.9rem;
+}
+
+.results.compact {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+}
+
+.results.compact .result {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.2rem 0.8rem;
+  padding: 0.6rem 0.8rem;
+}
+
+.results.compact img {
+  display: none;
+}
+
+.results.compact .result-number {
+  position: static;
+  grid-row: span 2;
+  width: 2.4rem;
+  height: 2.4rem;
+  font-size: 1.2rem;
+}
+
+.results.compact .result-title,
+.results.compact .result-meta {
+  padding: 0;
+}
+
+.stage-video .results.compact {
+  gap: 0.5rem;
+}
+
+.stage-video .results.compact .result {
+  padding: 0.45rem 0.8rem;
+}
+
+.stage-video .results.compact .result-title {
+  display: block;
+  overflow: hidden;
+  font-size: 1rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.stage-video .results.compact .result-meta {
+  overflow: hidden;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Web results: two lines each, so five fit. */
+.app .section-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.6rem;
+}
+
+.section-hint {
+  margin-left: auto;
+  font-size: 1rem;
+}
+
+.app .web-results {
+  gap: 0.4rem;
+}
+
+.app .web-result {
+  gap: 0;
+  padding: 0.4rem 1rem 0.4rem 4.2rem;
+}
+
+.app .web-result-title {
+  font-size: 1.1rem;
+}
+
+.web-result-line {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.95rem;
+}
+
+.app .web-result-line .result-meta,
+.app .web-result-line .web-result-text {
+  font-size: inherit;
+}
+
+.app .web-result .result-number {
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2.4rem;
+  height: 2.4rem;
+  font-size: 1.2rem;
+}
+
+.app .web-result-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Reader: one paragraph at a time (CA-25.4), with a one-line header. */
+.app .reader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 1rem 1.5rem;
+}
+
+.app .reader-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.app .reader-head > div:first-child {
+  min-width: 0;
+}
+
+.app .reader-site {
+  font-size: 0.95rem;
+}
+
+.app .reader-head h2 {
+  margin: 0;
+  overflow: hidden;
+  font-size: 1.3rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.app .reader-head .button-row {
+  flex: none;
+  flex-wrap: nowrap;
+  margin: 0;
+}
+
+.app .reader-head .secondary {
+  padding: 0.45rem 0.9rem;
+  font-size: 1rem;
+}
+
+.app .reader-body {
+  max-width: none;
+  margin: 0;
+  font-size: 1.4rem;
+  line-height: 1.55;
+}
+
+.app .reader-body p {
+  margin: 0;
+  padding: 0.75rem 1.25rem;
+}
+
+.app .reader-progress {
+  margin: 0;
+}
+
+/* Favorites in two columns. */
+.app .favorites {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+
+.app .favorite {
+  min-height: 3.6rem;
+  padding-block: 0.6rem;
+  font-size: 1rem;
+}
+
+.app .favorite-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 1.1rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.stage h2#favorites-title {
+  margin: 0 0 0.6rem;
+}
+
+/* Exchange: what Raddan heard and answered, side by side, with a maximum height. */
+.app .exchange {
+  margin: 0;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 1rem;
+}
+
+/* Two whole lines at most: the full answer is also spoken, and the stage shows the details.
+   The inner span is clamped, so nothing of a third line shows in the box padding. */
+.app .exchange p {
+  padding: 0.6rem 1.1rem;
+  line-height: 1.4;
+}
+
+.exchange .clamp {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.app .heard {
+  font-size: 1.15rem;
+}
+
+.app .reply {
+  font-size: 1.3rem;
+}
+
+.app .exchange .label {
+  display: inline;
+  line-height: 1;
+  margin: 0 0.6rem 0 0;
+  font-size: 0.85rem;
+}
+
+/* Setup: two columns, so it fits in one screen (plan §4). */
+.screen.setup {
+  max-width: 1200px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 1.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: 3rem;
+}
+
+.setup-brand {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+.setup .card {
+  margin: 0;
+  padding: 1.5rem 1.75rem;
+}
+
+.setup .card p {
+  margin: 0.6rem 0;
+}
+
+.setup .primary {
+  margin-top: 1rem;
+  padding: 1rem;
+}
+
+@media (max-width: 900px) {
+  .screen.setup {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .stage-video,
+  .stage-web.has-video,
+  .stage-favoritos.has-video {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

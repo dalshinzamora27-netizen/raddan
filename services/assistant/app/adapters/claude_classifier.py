@@ -22,7 +22,7 @@ Parámetros:
 - tema: lo que el usuario quiere buscar, ver o saber, sin verbos ni cortesías ("cumbia andina").
 - indice: número de resultado o de favorito (1 a 50).
 - segundos: cuánto adelantar o retroceder; "un minuto" es 60. Si no lo dice, usa 10.
-- direccion: "subir" o "bajar" (más rápido o más grande es subir).
+- direccion: "subir" o "bajar" (más rápido, más grande o hacia arriba es subir; hacia abajo es bajar).
 - accion: "entrar" o "salir" de pantalla completa.
 - activar: "si" o "no" para el alto contraste.
 - valor: volumen por defecto de 0 a 100.
@@ -30,6 +30,7 @@ Deja en null todos los parámetros que la intención no usa.
 
 Reglas:
 - Para escuchar música o ver un video concreto usa youtube_reproducir; para ver una lista de videos, youtube_buscar.
+- Para mover la pantalla o la página hacia arriba o hacia abajo usa desplazar; para el sonido, el volumen.
 - Para una pregunta de conocimiento ("quién fue...", "por qué...") usa web_pregunta; para buscar páginas, web_buscar.
 - Si la frase es una conversación, no pide nada que esté en la lista, o pide borrar algo o confirmar algo, \
 responde "desconocido".

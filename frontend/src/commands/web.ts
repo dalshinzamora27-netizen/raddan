@@ -20,7 +20,8 @@ export const WEB_MESSAGES = {
   noResultsToReturn: 'No hay resultados a los que volver.',
 } as const
 
-export type WebPanel = 'youtube' | 'web'
+// What the stage shows (spec 008, CA-25.2); it also decides what "abre el tercero" means.
+export type WebPanel = 'youtube' | 'web' | 'favoritos'
 
 export interface Reader {
   page: Page
@@ -76,8 +77,52 @@ export function resultAt(results: WebResult[], index: number): WebResult | null 
 }
 
 // CA-12.1: on opening, read the title and the first paragraph.
+export const MAX_FRAGMENT_CHARS = 400
+
+// Spec 008, CA-25.7: long paragraphs are split at the end of a sentence, so each piece fits on one
+// screen and is not too long to listen to. A sentence that is longer than the limit is split by words.
+export function splitParagraphs(paragraphs: string[], max = MAX_FRAGMENT_CHARS): string[] {
+  const pieces: string[] = []
+  for (const paragraph of paragraphs) {
+    if (paragraph.length <= max) {
+      pieces.push(paragraph)
+      continue
+    }
+    let current = ''
+    const flush = () => {
+      if (current) pieces.push(current)
+      current = ''
+    }
+    for (const sentence of paragraph.split(/(?<=[.!?…])\s+/)) {
+      const units = sentence.length <= max ? [sentence] : byWords(sentence, max)
+      for (const unit of units) {
+        if (current && current.length + 1 + unit.length > max) flush()
+        current = current ? `${current} ${unit}` : unit
+      }
+    }
+    flush()
+  }
+  return pieces
+}
+
+function byWords(text: string, max: number): string[] {
+  const parts: string[] = []
+  let current = ''
+  for (const word of text.split(/\s+/)) {
+    if (current && current.length + 1 + word.length > max) {
+      parts.push(current)
+      current = word
+    } else {
+      current = current ? `${current} ${word}` : word
+    }
+  }
+  if (current) parts.push(current)
+  return parts
+}
+
 export function openReader(page: Page): { reader: Reader; say: string } {
-  return { reader: { page, index: 0 }, say: `${page.titulo}. ${page.parrafos[0]}` }
+  const pieces = { ...page, parrafos: splitParagraphs(page.parrafos) }
+  return { reader: { page: pieces, index: 0 }, say: `${pieces.titulo}. ${pieces.parrafos[0]}` }
 }
 
 const SUMMARY_PARAGRAPHS = 3
@@ -116,7 +161,8 @@ export function resolveInContext(intent: Intent, ctx: WebContext): Intent {
   const readingOnly = ctx.readerOpen && ctx.panel === 'web' && !ctx.videoPlaying
   switch (intent.intencion) {
     case 'youtube_reproducir_indice':
-      return ctx.panel === 'web' ? as('web_abrir') : intent
+      if (ctx.panel === 'web') return as('web_abrir')
+      return ctx.panel === 'favoritos' ? as('favorito_abrir') : intent // spec 008, CA-25.5
     case 'video_reanudar':
       return readingOnly ? as('lectura_continuar') : intent
     case 'video_siguiente':

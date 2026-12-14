@@ -46,11 +46,14 @@ function Setup({
   onAccount: () => void
   session: Session | null
 }) {
+  // Spec 008, plan §4: two columns, so the whole setup fits in one screen.
   return (
-    <main className="screen center">
-      <VoiceOrb status="listening" />
-      <h1 className="logo">Raddan</h1>
-      <p className="tagline">Tu asistente para usar internet solo con la voz.</p>
+    <main className="screen setup">
+      <div className="setup-brand">
+        <VoiceOrb status="listening" />
+        <h1 className="logo">Raddan</h1>
+        <p className="tagline">Tu asistente para usar internet solo con la voz.</p>
+      </div>
       <section className="card" aria-labelledby="setup-title">
         <h2 id="setup-title">Para el acompañante</h2>
         <p>
@@ -58,8 +61,8 @@ function Setup({
           después, Raddan empezará a escuchar solo cada vez que se abra esta página.
         </p>
         <p>
-          <strong>Recomendación:</strong> usa audífonos o un micrófono de diadema. Así Raddan entiende bien
-          aunque haya un video sonando.
+          <strong>Recomendación:</strong> usa audífonos o un micrófono de diadema, para que Raddan entienda
+          bien aunque haya un video sonando.
         </p>
         <p className="note">
           El reconocimiento de voz lo realiza el navegador, que procesa el audio en los servidores de su
@@ -89,14 +92,16 @@ function Results({
   results,
   current,
   onPlay,
+  compact = false,
 }: {
   results: Video[]
   current: number | null
   onPlay: (index: number) => void
+  compact?: boolean
 }) {
   return (
-    <section aria-label="Resultados de YouTube">
-      <ol className="results">
+    <section aria-label="Resultados de YouTube" className={compact ? 'side-list' : undefined}>
+      <ol className={`results ${compact ? 'compact' : ''}`}>
         {results.map((video, i) => (
           <li key={video.id}>
             <button
@@ -121,6 +126,27 @@ function Results({
   )
 }
 
+// Waiting view: the orb and four examples; the rest is asked by voice (spec 008, CA-25.6).
+function Home({ status }: { status: Status }) {
+  return (
+    <section className="home" aria-label="Ejemplos de comandos">
+      <VoiceOrb status={status} />
+      <p>
+        Di <strong>“Raddan”</strong> y luego tu pedido. Por ejemplo:
+      </p>
+      <ul className="hints">
+        <li>“Raddan, busca videos de cocina peruana”</li>
+        <li>“Raddan, ¿qué es la fotosíntesis?”</li>
+        <li>“Raddan, busca en internet horarios de buses a Lima”</li>
+        <li>“Raddan, ayuda”</li>
+      </ul>
+    </section>
+  )
+}
+
+// What the stage shows, by priority (spec 008, CA-25.2).
+type StageView = 'web' | 'favoritos' | 'video' | 'videos' | 'home'
+
 type View = 'raddan' | 'cuenta' | 'metricas'
 
 export default function App() {
@@ -136,6 +162,7 @@ export default function App() {
     web,
     panel,
     playerContainer,
+    stageRef,
     start,
     unlock,
     playIndex,
@@ -152,15 +179,26 @@ export default function App() {
   if (view === 'metricas' && session) return <MetricsView onClose={() => setView('cuenta')} />
   if (status === 'setup') return <Setup onStart={start} onAccount={() => setView('cuenta')} session={session} />
 
+
   const lastUser = [...log].reverse().find((e) => e.who === 'usuario')
   const lastRaddan = [...log].reverse().find((e) => e.who === 'raddan')
   const hasVideo = youtube.current !== null
-  // Nothing else on screen: the big orb takes the stage.
-  const isHome = !hasVideo && panel !== 'web' && youtube.results.length === 0
+  const hasWeb = web.reader !== null || web.results.length > 0
+  const stageView: StageView =
+    panel === 'web' && hasWeb
+      ? 'web'
+      : panel === 'favoritos' && session && favorites
+        ? 'favoritos'
+        : hasVideo
+          ? 'video'
+          : youtube.results.length > 0
+            ? 'videos'
+            : 'home'
   const statusText = awaitingCommand && status === 'listening' ? 'Te escucho…' : STATUS_LABEL[status]
 
+  // Spec 008: top bar, stage and exchange fill the window exactly; only the stage can scroll.
   return (
-    <main className="screen">
+    <main className="screen app">
       {needsTap && (
         <button type="button" className="unlock" onClick={unlock} autoFocus>
           Toca la pantalla una vez para activar la voz y el video de Raddan
@@ -178,72 +216,38 @@ export default function App() {
         </button>
       </header>
 
-      {isHome && (
-        <div className="hero">
-          <VoiceOrb status={status} />
-        </div>
-      )}
+      <div ref={stageRef} className={`stage stage-${stageView} ${hasVideo ? 'has-video' : ''}`}>
+        {/* Always the first child, so React never remounts the YouTube player. */}
+        <section
+          className={`player ${hasVideo ? '' : 'is-idle'} ${youtube.theater ? 'is-theater' : ''}`}
+          aria-label="Reproductor de video"
+        >
+          <div ref={playerContainer} className="player-frame" />
+        </section>
+
+        {stageView === 'web' && <WebPanel state={web} onOpen={openResult} onBack={backToResults} />}
+        {stageView === 'favoritos' && favorites && <FavoritesList favorites={favorites} onOpen={openFavorite} />}
+        {stageView === 'video' && youtube.results.length > 0 && (
+          <Results results={youtube.results} current={youtube.current} onPlay={playIndex} compact />
+        )}
+        {stageView === 'videos' && <Results results={youtube.results} current={youtube.current} onPlay={playIndex} />}
+        {stageView === 'home' && <Home status={status} />}
+      </div>
 
       <section className={`exchange ${youtube.theater ? 'over-theater' : ''}`} aria-live="polite">
         <p className={`heard ${hearing ? 'is-live' : ''}`}>
-          <span className="label">{hearing ? 'Oyendo…' : 'Escuché'}</span>
-          {hearing ? `“${hearing}”` : lastUser ? `“${lastUser.text}”` : '…'}
+          <span className="clamp">
+            <span className="label">{hearing ? 'Oyendo…' : 'Escuché'}</span>
+            {hearing ? `“${hearing}”` : lastUser ? `“${lastUser.text}”` : '…'}
+          </span>
         </p>
         <p className="reply">
-          <span className="label">Raddan</span>
-          {lastRaddan?.text ?? '…'}
+          <span className="clamp">
+            <span className="label">Raddan</span>
+            {lastRaddan?.text ?? '…'}
+          </span>
         </p>
       </section>
-
-      <section
-        className={`player ${hasVideo ? '' : 'is-idle'} ${youtube.theater ? 'is-theater' : ''}`}
-        aria-label="Reproductor de video"
-      >
-        <div ref={playerContainer} className="player-frame" />
-      </section>
-
-      {panel === 'web' && <WebPanel state={web} onOpen={openResult} onBack={backToResults} />}
-
-      {panel !== 'web' && youtube.results.length > 0 && (
-        <Results results={youtube.results} current={youtube.current} onPlay={playIndex} />
-      )}
-
-      {session && favorites && <FavoritesList favorites={favorites} onOpen={openFavorite} />}
-
-      <section className="hints" aria-label="Ejemplos de comandos">
-        <p>
-          Di <strong>“Raddan”</strong> y luego tu pedido. Por ejemplo:
-        </p>
-        <ul>
-          <li>“Raddan, busca videos de cocina peruana”</li>
-          <li>“Raddan, pon el segundo”</li>
-          <li>“Raddan, pausa”</li>
-          <li>“Raddan, ¿qué es la fotosíntesis?”</li>
-          <li>“Raddan, busca en internet horarios de buses a Lima”</li>
-          <li>“Raddan, sube el volumen”</li>
-          <li>“Raddan, pantalla completa”</li>
-          <li>“Raddan, ayuda”</li>
-          {session && (
-            <>
-              <li>“Raddan, guarda en favoritos”</li>
-              <li>“Raddan, mis favoritos”</li>
-              <li>“Raddan, ¿qué hice hoy?”</li>
-              <li>“Raddan, letra más grande”</li>
-            </>
-          )}
-        </ul>
-      </section>
-
-      <details className="history">
-        <summary>Historial de la conversación</summary>
-        <ol>
-          {log.map((entry) => (
-            <li key={entry.id} className={entry.who}>
-              <strong>{entry.who === 'usuario' ? 'Tú' : 'Raddan'}:</strong> {entry.text}
-            </li>
-          ))}
-        </ol>
-      </details>
     </main>
   )
 }

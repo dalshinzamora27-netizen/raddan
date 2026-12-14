@@ -23,6 +23,12 @@ def test_valid_intent_with_parameter() -> None:
     assert intent.confianza == 0.9
 
 
+def test_scroll_intent_from_the_model() -> None:
+    """Spec 008, RF-34: the model may also ask to scroll, with a valid direction only."""
+    assert validate(raw("desplazar", direccion="bajar")).parametros == {"direccion": "bajar"}
+    assert validate(raw("desplazar", direccion="izquierda")).intencion == "desconocido"
+
+
 def test_intent_without_parameters_drops_extra_values() -> None:
     assert validate(raw("video_pausar", tema="algo")).parametros == {}
 

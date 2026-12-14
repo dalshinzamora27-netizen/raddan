@@ -28,6 +28,17 @@ SYSTEM_RULES: tuple[Rule, ...] = (
     Rule("cancelar", (r"\bcancela(r)?\b", r"\bdetente\b", r"\bbasta\b")),
     Rule("hora", (r"\bque hora (es|son)\b", r"\b(dime|dame) la hora\b")),
     Rule("fecha", (r"\bque (dia|fecha) es\b", r"\b(dime|dame) la fecha\b")),
+    # Spec 008, HU-26. Volume and text-size rules come earlier, so "sube el volumen" keeps its meaning.
+    Rule(
+        "desplazar",
+        (
+            r"\bmas (abajo|arriba)\b",
+            r"\b(baja|sube)r?\s+(?:la\s+)?(?:pagina|pantalla)\b",
+            r"\b(?:desplazate|deslizate|desliza|muevete|ve|anda|baja|sube)\s+(?:hacia\s+|para\s+)?(abajo|arriba)\b",
+            r"^(baja|sube)(?:\s+un\s+poco)?$",
+        ),
+        lambda found: {"direccion": "bajar" if re.search(r"abajo|baja", found.group(0)) else "subir"},
+    ),
 )
 
 # Order matters: the first matching rule wins (see specs/002-youtube/plan.md, section 3,

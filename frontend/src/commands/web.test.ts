@@ -8,7 +8,9 @@ import {
   openReader,
   readerStep,
   resolveInContext,
+  MAX_FRAGMENT_CHARS,
   resultAt,
+  splitParagraphs,
   WEB_MESSAGES,
   type WebContext,
 } from './web'
@@ -88,6 +90,39 @@ describe('reader mode (HU-12)', () => {
   })
 })
 
+describe('long paragraphs (spec 008, CA-25.7)', () => {
+  const sentence = (n: number) => `Esta es la oración número ${n} de un párrafo muy largo de una página web.`
+  const long = Array.from({ length: 20 }, (_, i) => sentence(i + 1)).join(' ')
+
+  it('keeps short paragraphs as they are', () => {
+    expect(splitParagraphs(['Uno.', 'Dos.'])).toEqual(['Uno.', 'Dos.'])
+  })
+
+  it('splits a long paragraph at the end of sentences, without losing text', () => {
+    const pieces = splitParagraphs([long])
+    expect(pieces.length).toBeGreaterThan(1)
+    for (const piece of pieces) {
+      expect(piece.length).toBeLessThanOrEqual(MAX_FRAGMENT_CHARS)
+      expect(piece.endsWith('.')).toBe(true)
+    }
+    expect(pieces.join(' ')).toBe(long)
+  })
+
+  it('splits a single very long sentence by words', () => {
+    const words = Array.from({ length: 150 }, (_, i) => `palabra${i}`).join(' ')
+    const pieces = splitParagraphs([words])
+    expect(pieces.every((p) => p.length <= MAX_FRAGMENT_CHARS)).toBe(true)
+    expect(pieces.join(' ')).toBe(words)
+  })
+
+  it('the reader counts and reads the pieces', () => {
+    const { reader, say } = openReader({ ...page, parrafos: [long, 'Final.'] })
+    expect(reader.page.parrafos.length).toBeGreaterThan(2)
+    expect(reader.page.parrafos.at(-1)).toBe('Final.')
+    expect(say).toBe(`Arguedas. ${reader.page.parrafos[0]}`)
+  })
+})
+
 describe('resolveInContext (plan §3)', () => {
   const reading: WebContext = { panel: 'web', readerOpen: true, videoPlaying: false }
   const watching: WebContext = { panel: 'youtube', readerOpen: false, videoPlaying: true }
@@ -98,6 +133,13 @@ describe('resolveInContext (plan §3)', () => {
       intent('web_abrir', { indice: 3 }),
     )
     expect(resolveInContext(open, watching)).toBe(open)
+  })
+
+  it('spec 008, CA-25.5: "abre el tercero" opens favorite 3 when the favorites are on screen', () => {
+    const open = intent('youtube_reproducir_indice', { indice: 3 })
+    expect(resolveInContext(open, { panel: 'favoritos', readerOpen: false, videoPlaying: true })).toEqual(
+      intent('favorito_abrir', { indice: 3 }),
+    )
   })
 
   it.each([

@@ -1,25 +1,19 @@
 // Web results and reader mode (spec 003, HU-11 and HU-12). Third-party text is rendered as text only.
 
-import { useEffect, useRef } from 'react'
 import { spokenSite, type WebState } from '../commands/web'
 
+// One paragraph at a time, so the page never needs scrolling (spec 008, CA-25.4).
 function Reader({ state, onBack }: { state: WebState; onBack: () => void }) {
-  const current = useRef<HTMLParagraphElement | null>(null)
   const reader = state.reader
-  const index = reader?.index ?? 0
-
-  // Keep the paragraph being read in view.
-  useEffect(() => {
-    current.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  }, [index])
-
   if (!reader) return null
-  const { page } = reader
+  const { page, index } = reader
   return (
     <article className="reader" aria-labelledby="reader-title">
       <header className="reader-head">
-        <p className="reader-site">{spokenSite(page.sitio)}</p>
-        <h2 id="reader-title">{page.titulo}</h2>
+        <div>
+          <p className="reader-site">{spokenSite(page.sitio)}</p>
+          <h2 id="reader-title">{page.titulo}</h2>
+        </div>
         <div className="button-row">
           {state.results.length > 0 && (
             <button type="button" className="secondary" onClick={onBack}>
@@ -32,19 +26,15 @@ function Reader({ state, onBack }: { state: WebState; onBack: () => void }) {
         </div>
       </header>
       <div className="reader-body">
-        {page.parrafos.map((text, i) => (
-          <p
-            key={i}
-            ref={i === index ? current : undefined}
-            className={i === index ? 'is-current' : i < index ? 'is-read' : undefined}
-            aria-current={i === index ? 'true' : undefined}
-          >
-            {text}
-          </p>
-        ))}
+        <p className="is-current" aria-current="true">
+          {page.parrafos[index]}
+        </p>
       </div>
-      <p className="note">
-        Párrafo {index + 1} de {page.parrafos.length}. Di “sigue leyendo”, “vuelve a leer” o “para”.
+      <p className="note reader-progress">
+        <strong>
+          Párrafo {index + 1} de {page.parrafos.length}
+        </strong>
+        . Di “sigue leyendo”, “vuelve a leer” o “para”.
       </p>
     </article>
   )
@@ -65,6 +55,7 @@ export function WebPanel({
     <section aria-label={`Resultados de internet para ${state.query}`}>
       <h2 className="section-title">
         Internet: “{state.query}” {state.pageNumber > 1 && <span className="hint">(página {state.pageNumber})</span>}
+        <span className="hint section-hint">Di “abre el segundo” o “más resultados”.</span>
       </h2>
       <ol className="web-results">
         {state.results.map((result, i) => (
@@ -74,13 +65,14 @@ export function WebPanel({
                 {i + 1}
               </span>
               <span className="web-result-title">{result.titulo}</span>
-              <span className="result-meta">{spokenSite(result.sitio)}</span>
-              {result.descripcion && <span className="web-result-text">{result.descripcion}</span>}
+              <span className="web-result-line">
+                <span className="result-meta">{spokenSite(result.sitio)}</span>
+                {result.descripcion && <span className="web-result-text"> · {result.descripcion}</span>}
+              </span>
             </button>
           </li>
         ))}
       </ol>
-      <p className="note">Di “abre el segundo” o “más resultados”.</p>
     </section>
   )
 }

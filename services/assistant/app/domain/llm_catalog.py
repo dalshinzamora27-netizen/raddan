@@ -17,6 +17,8 @@ ALLOWED_INTENTS: dict[str, str | None] = {
     "cancelar": None,
     "hora": None,
     "fecha": None,
+    # spec 008
+    "desplazar": "direccion",
     # spec 002
     "youtube_buscar": "tema",
     "youtube_reproducir": "tema",

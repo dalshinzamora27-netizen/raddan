@@ -32,7 +32,11 @@ export const MESSAGES = {
   help:
     'Puedo poner videos, por ejemplo: busca videos de cocina peruana. Puedo responder preguntas, como: ' +
     'qué es la fotosíntesis. Puedo buscar en internet y leerte páginas. También entiendo: repite, ' +
-    'más despacio, silencio, cancela, qué hora es y qué día es hoy.',
+    'más despacio, silencio, cancela, qué hora es, qué día es hoy, y baja o sube para mover la pantalla.',
+  scrolledDown: 'Bajé.',
+  scrolledUp: 'Subí.',
+  atEnd: 'Ya estás al final.',
+  atStart: 'Ya estás al inicio.',
   nothingToRepeat: 'Todavía no he dicho nada.',
   slower: 'De acuerdo, hablaré más despacio.',
   faster: 'De acuerdo, hablaré más rápido.',
