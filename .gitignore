@@ -24,3 +24,6 @@ test-results/
 !.vscode/extensions.json
 Thumbs.db
 .DS_Store
+
+# Cloudflare (spec 009)
+.wrangler/

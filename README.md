@@ -7,6 +7,9 @@ consultar el historial o cambiar el tamaño de la letra, sin tocar nada.
 Proyecto del curso **Arquitectura de Software** (UNSCH) y prototipo de la tesis sobre control por voz
 para personas con discapacidad física en Huamanga.
 
+**Pruébalo:** https://raddan.pages.dev (en Chrome o Edge; el backend responde mientras la computadora del
+autor esté encendida, ver [Despliegue](#despliegue)).
+
 ## Desarrollo guiado por especificaciones (SDD)
 
 Las especificaciones en [`specs/`](specs/) son la fuente de verdad. El código se deriva de ellas:
@@ -68,6 +71,34 @@ cd frontend && npm ci && npm run dev
 
 Abrir http://localhost:5173. El backend queda en http://localhost:8000 (`/health/all` muestra el estado
 de cada servicio).
+
+## Despliegue
+
+Spec 009. Sin servidor alquilado y con planes gratuitos:
+
+```
+Navegador ──HTTPS──▶ Cloudflare Pages (CDN): frontend estático
+                         └─ /api/*  función de Pages ──▶ Cloudflare Tunnel ──▶ edge (nginx) en Docker
+```
+
+- El frontend se sirve desde la CDN de Cloudflare en https://raddan.pages.dev.
+- Una función de Pages (`frontend/functions/`) reenvía `/api/*` al túnel: el navegador solo habla con
+  `raddan.pages.dev`, así que no hace falta CORS ni escribir la dirección del túnel en el código.
+- El servicio `tunnel` de Docker Compose (perfil `publico`) abre una conexión **saliente** hacia Cloudflare:
+  no se abren puertos en el router.
+
+Publicar (Docker Desktop abierto y `npx wrangler login` hecho una vez):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File deploy\publicar.ps1
+```
+
+El script levanta el stack con el túnel, espera su dirección, la guarda como secreto `BACKEND_URL` de Pages
+y publica el frontend. Cada push a `main` con las pruebas en verde también publica el frontend desde
+GitHub Actions, si el repositorio tiene los secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`.
+
+Limitaciones: el subdominio es `*.pages.dev` (sin dominio propio) y la dirección del túnel rápido cambia al
+reiniciarlo, por eso se vuelve a ejecutar el script después de encender la computadora.
 
 ## Pruebas
 

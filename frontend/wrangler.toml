@@ -1,0 +1,4 @@
+# Cloudflare Pages (spec 009). BACKEND_URL is a Pages secret set by deploy/publicar.ps1, not written here.
+name = "raddan"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-12-08"

@@ -1,6 +1,9 @@
 // HTTP layer: every call goes through the API Gateway, with the session token renewed on its own (spec 004).
 
+// Production builds leave it empty (frontend/.env.production): same origin, through the Pages proxy (spec 009).
 export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
+/** Set by the Pages proxy when the backend tunnel is down (functions/proxy.ts). */
+export const TUNNEL_DOWN_HEADER = 'X-Raddan-Tunnel'
 const TIMEOUT_MS = 8000
 const RENEW_MARGIN_MS = 30_000
 const SESSION_KEY = 'raddan.session'
@@ -128,16 +131,19 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
     session = loadSession()
   }
 
+  let response: Response
   try {
-    let response = await send(path, init, session?.access_token)
+    response = await send(path, init, session?.access_token)
     if (response.status === 401 && session) {
       const renewed = await refreshSession()
       response = await send(path, init, renewed ? loadSession()?.access_token : undefined)
     }
-    return response
   } catch (error) {
     throw new BackendUnavailableError(error)
   }
+  // Spec 009, RNF-41: the Pages proxy could not reach the tunnel. Not a backend 5xx (503 means YouTube).
+  if (response.headers.get(TUNNEL_DOWN_HEADER) === 'down') throw new BackendUnavailableError()
+  return response
 }
 
 export async function readJson<T>(response: Response): Promise<T> {

@@ -121,6 +121,17 @@ services:
       gateway:
         condition: service_healthy
 
+  # Spec 009, RF-38: publishes the edge on the internet through an outgoing Cloudflare tunnel (no open ports).
+  # Only with: docker compose --profile publico up -d (deploy/publicar.ps1 does it). The address changes on restart.
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.0
+    profiles: [publico]
+    command: tunnel --no-autoupdate --url http://edge:8000
+    restart: unless-stopped
+    depends_on:
+      edge:
+        condition: service_healthy
+
   # Scalable: docker compose up -d --scale gateway=3 (no host port, reached only through the edge).
   gateway:
     build: ./services/gateway
