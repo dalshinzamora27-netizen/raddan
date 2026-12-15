@@ -3,8 +3,8 @@
 | Campo | Valor |
 |---|---|
 | Estado | Implementada |
-| Versión | 1.1 |
-| Fecha | 2026-12-14 |
+| Versión | 1.2 |
+| Fecha | 2026-12-15 |
 | Depende de | `specs/constitucion.md` (principio 3), specs 001 a 004 (pantallas y comandos), spec 006 (pruebas E2E) |
 
 ## 1. Problema
@@ -52,6 +52,10 @@ depender de nadie que mueva la página por mí.
 - **CA-25.9** *(v1.1)* Con "reducir movimiento" activado en el sistema no hay animaciones; con alto
   contraste, o si la órbita no cabe (letra grande o ventana angosta), los ejemplos se muestran como una
   lista plana, igual que en la versión 1.0.
+- **CA-25.10** *(v1.2)* En un teléfono (ventana de hasta 640 px de ancho), todo va en una sola columna: la
+  barra superior ocupa una fila; "Escuché" y la respuesta de Raddan van uno debajo del otro; el video va
+  arriba y la lista o el texto debajo, sin que nada se encime ni se salga a los costados. La pantalla de
+  inicio para el acompañante puede desplazarse con el dedo.
 - **CA-25.7** Los párrafos de más de 400 caracteres se dividen en fragmentos que terminan al final de una
   oración (o, si una sola oración es más larga, entre palabras). Cada fragmento se muestra y se lee como un
   párrafo, así cabe en la pantalla y no es demasiado largo para escucharlo de una vez.
@@ -76,10 +80,12 @@ depender de nadie que mueva la página por mí.
 | RF-34 | Intención `desplazar` con el parámetro `direccion` (`subir` o `bajar`), en las reglas y en el catálogo de la IA | HU-26 | Prueba unitaria |
 | RF-35 | Panel de favoritos en el escenario; con él en pantalla, el número elegido abre ese favorito | HU-25 | Prueba unitaria y E2E |
 | RNF-37 | Sin desplazamiento de página en 1280 × 720 y 1366 × 768 con la letra por defecto, en todas las vistas de CA-25.1 | HU-25 | Prueba E2E que mide el alto del documento |
+| RNF-43 | *(v1.2)* En 390 × 844 (teléfono) no hay desplazamiento horizontal ni elementos encimados en ninguna vista de CA-25.1, y la página principal no se desplaza | HU-25 | Prueba E2E |
 | RNF-38 | Ningún contenido queda inalcanzable: con la letra en su tamaño máximo, "baja" y "sube" llegan a todo el escenario | HU-26 | Prueba E2E |
 
 ## 5. Fuera de alcance
 
 - Las pantallas de cuenta y de métricas son para el acompañante, que usa teclado para iniciar sesión;
   pueden desplazarse.
-- Ventanas menores de 1280 × 720, como las de teléfonos, quedan para una spec posterior.
+- *(v1.2)* Los teléfonos se cubren con CA-25.10 y RNF-43 en posición vertical; la posición horizontal de un
+  teléfono no se optimiza.

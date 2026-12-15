@@ -82,3 +82,16 @@ para el acompañante, con el texto resumido. Cabe en 1280 × 720.
   escena usa `overflow: clip` (la prueba de alto de pantalla lo detectó).
 - **Tarjetas (CA-25.8):** animación `card-in` con `translateZ` y retraso por posición (`--i` desde
   `nth-child`), con `fill-mode: backwards` para no pisar el `hover`.
+
+## 7. Versión 1.2: teléfonos
+
+- **CA-25.10:** un bloque `@media (max-width: 640px)` pone todo en una columna: barra superior compacta en
+  una fila, "Escuché" sobre la respuesta, resultados y favoritos en una columna, y la cabecera del modo
+  lectura con sus botones en varias líneas. La pantalla de inicio empieza arriba y se desplaza con el dedo.
+- **Columna de la cuadrícula:** `.screen.app` usa `grid-template-columns: minmax(0, 1fr)`; sin eso, la
+  columna implícita crecía hasta el ancho mínimo de la barra superior y todo se salía por la derecha.
+- **Video con su lista (también bajo 900 px):** el video pasa a la fila 1 y la lista o el texto a la fila
+  2. Con `height: auto` y `aspect-ratio`, la fila se encogía por debajo del video y la lista lo tapaba
+  (lo detectó la prueba E2E); por eso el video tiene un alto fijo de 16:9, con un máximo de 40vh.
+- **RNF-43:** prueba E2E en 390 × 844 que mide el ancho de la página y del escenario, y que el video no
+  tape la lista ni el texto.

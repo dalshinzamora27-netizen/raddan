@@ -5,6 +5,7 @@
 
 | Fecha | Spec | Cambio solicitado | Archivos afectados | Commit / PR |
 |---|---|---|---|---|
+| 2026-12-15 | 008-pantalla-unica | v1.2: diseño para teléfonos (CA-25.10, RNF-43). En el celular la barra ocupaba tres filas, el texto se salía por la derecha y el video tapaba la lectura; ahora todo va en una columna, sin encimarse. También se corrige el video que tapaba su lista en ventanas menores de 900 px | specs/008-pantalla-unica/*, frontend/src/index.css, frontend/e2e/layout.e2e.ts | (este commit) |
 | 2026-12-15 | 004-usuarios | Prueba E2E inestable en el CI: el saludo «Sesión iniciada» llega después de cargar las preferencias y a veces se juntaba con la respuesta siguiente. La prueba ahora espera el saludo (sin cambio de comportamiento) | frontend/e2e/account.e2e.ts | (este commit) |
 | 2026-12-15 | 009-despliegue | CI: sin los secretos de Cloudflare, el aviso de «se omite el despliegue» fallaba porque buscaba la carpeta frontend/ sin haber descargado el código. Ahora corre en la raíz | .github/workflows/ci.yml | (este commit) |
 | 2026-12-15 | 008-pantalla-unica | RNF-37 en el CI: en Linux el modo lectura (con el video al lado) se pasaba unos píxeles. Se reduce un poco la letra y los márgenes del párrafo | frontend/src/index.css | (este commit) |

@@ -133,3 +133,48 @@ test('CA-26.1 to CA-26.3, RNF-38: with the largest text, "baja" and "sube" reach
   await page.waitForTimeout(400)
   expect(await scrollTop()).toBeLessThan(previous)
 })
+
+/** RNF-43: on a phone nothing sticks out to the sides. */
+async function expectNoSideOverflow(page: Page, view: string) {
+  const widths = await page.evaluate(() => ({
+    page: document.documentElement.scrollWidth,
+    stage: (document.querySelector('.stage') as HTMLElement | null)?.scrollWidth ?? 0,
+    stageBox: (document.querySelector('.stage') as HTMLElement | null)?.clientWidth ?? 0,
+    window: innerWidth,
+  }))
+  expect(widths.page, `${view}: the page must not scroll sideways`).toBeLessThanOrEqual(widths.window)
+  expect(widths.stage, `${view}: the stage must not be wider than the phone`).toBeLessThanOrEqual(widths.stageBox + 1)
+}
+
+/** RNF-43: two boxes on screen at the same time must not cover each other. */
+async function expectApart(page: Page, first: string, second: string) {
+  const a = await page.locator(first).boundingBox()
+  const b = await page.locator(second).boundingBox()
+  expect(a && b, `${first} and ${second} must be on screen`).toBeTruthy()
+  const overlap = a!.y < b!.y + b!.height && b!.y < a!.y + a!.height && a!.x < b!.x + b!.width && b!.x < a!.x + a!.width
+  expect(overlap, `${first} must not cover ${second}`).toBe(false)
+}
+
+test('CA-25.10, RNF-43: on a phone everything goes in one column, without overlaps', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await mockLongContent(page)
+  await startRaddan(page)
+  await expectNoPageScroll(page, 'home')
+  await expectNoSideOverflow(page, 'home')
+  await expectApart(page, '.exchange .heard', '.exchange .reply')
+
+  await ask(page, 'Raddan, busca videos de ceviche')
+  await expectNoSideOverflow(page, 'video results')
+
+  await ask(page, 'Raddan, pon el segundo')
+  await page.waitForTimeout(600) // the cards' entrance animation (CA-25.8)
+  await expectNoPageScroll(page, 'video playing')
+  await expectNoSideOverflow(page, 'video playing')
+  await expectApart(page, '.stage-video .player', '.stage-video .side-list')
+
+  await ask(page, 'Raddan, busca en internet horarios de buses a Lima')
+  await ask(page, 'Raddan, abre el primero')
+  await expectNoPageScroll(page, 'reader')
+  await expectNoSideOverflow(page, 'reader')
+  await expectApart(page, '.stage .player', '.stage .reader')
+})
