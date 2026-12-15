@@ -67,6 +67,8 @@ export interface PlayerEvents {
 export class YouTubeController {
   private player: YTPlayer | null = null
   private ready: Promise<void> | null = null
+  // The player answers commands only after onReady: before that its methods do not exist yet.
+  private live: YTPlayer | null = null
   private volume = DEFAULT_VOLUME // what the user chose; ducking never overwrites it
   private ducked = false
   private autoplayTimer: number | undefined
@@ -91,8 +93,9 @@ export class YouTubeController {
           playerVars: { autoplay: 1, rel: 0, playsinline: 1, hl: 'es', cc_lang_pref: 'es' },
           events: {
             onReady: () => {
+              this.live = this.player
               this.applyVolume()
-              this.player?.playVideo()
+              this.live?.playVideo()
               resolve()
             },
             onStateChange: ({ data }) => {
@@ -113,48 +116,48 @@ export class YouTubeController {
 
   pause(): void {
     window.clearTimeout(this.autoplayTimer) // a pause on purpose is not a blocked autoplay
-    this.player?.pauseVideo()
+    this.live?.pauseVideo()
   }
 
   resume(): void {
-    this.player?.playVideo()
+    this.live?.playVideo()
     this.checkAutoplay()
   }
 
   close(): void {
     window.clearTimeout(this.autoplayTimer)
-    this.player?.stopVideo()
+    this.live?.stopVideo()
     this.ducked = false
   }
 
   setVolume(volume: number): void {
     this.volume = volume
-    this.player?.unMute()
+    this.live?.unMute()
     this.applyVolume()
   }
 
   setMuted(muted: boolean): void {
-    if (muted) this.player?.mute()
-    else this.player?.unMute()
+    if (muted) this.live?.mute()
+    else this.live?.unMute()
   }
 
   seek(deltaSeconds: number): void {
-    if (!this.player) return
-    this.player.seekTo(Math.max(0, this.player.getCurrentTime() + deltaSeconds), true)
+    if (!this.live) return
+    this.live.seekTo(Math.max(0, this.live.getCurrentTime() + deltaSeconds), true)
   }
 
   isPlaying(): boolean {
-    return this.player?.getPlayerState() === PLAYING
+    return this.live?.getPlayerState() === PLAYING
   }
 
   /** The volume the user chose, including changes made with the player's own controls (CA-08.5). */
   userVolume(): number {
-    if (this.ducked || !this.player) return this.volume
-    return this.player.getVolume()
+    if (this.ducked || !this.live) return this.volume
+    return this.live.getVolume()
   }
 
   isMuted(): boolean {
-    return this.player?.isMuted() ?? false
+    return this.live?.isMuted() ?? false
   }
 
   /** Lowers the volume while the user talks to Raddan (CA-08.2). */
@@ -174,19 +177,20 @@ export class YouTubeController {
 
   destroy(): void {
     window.clearTimeout(this.autoplayTimer)
-    this.player?.destroy()
+    this.live?.destroy() // before onReady there is no destroy() yet
     this.player = null
+    this.live = null
   }
 
   private applyVolume(): void {
-    this.player?.setVolume(Math.round(this.ducked ? this.volume * DUCK_RATIO : this.volume))
+    this.live?.setVolume(Math.round(this.ducked ? this.volume * DUCK_RATIO : this.volume))
   }
 
   // Chrome may refuse to start a video with sound if nobody touched the page (spec 002, section 6).
   private checkAutoplay(): void {
     window.clearTimeout(this.autoplayTimer)
     this.autoplayTimer = window.setTimeout(() => {
-      const state = this.player?.getPlayerState()
+      const state = this.live?.getPlayerState()
       if (state !== PLAYING && state !== BUFFERING) this.events.onAutoplayBlocked()
     }, AUTOPLAY_CHECK_MS)
   }
