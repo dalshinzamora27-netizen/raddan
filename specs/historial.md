@@ -5,6 +5,7 @@
 
 | Fecha | Spec | Cambio solicitado | Archivos afectados | Commit / PR |
 |---|---|---|---|---|
+| 2026-12-15 | 009-despliegue | CI: sin los secretos de Cloudflare, el aviso de «se omite el despliegue» fallaba porque buscaba la carpeta frontend/ sin haber descargado el código. Ahora corre en la raíz | .github/workflows/ci.yml | (este commit) |
 | 2026-12-15 | 008-pantalla-unica | RNF-37 en el CI: en Linux el modo lectura (con el video al lado) se pasaba unos píxeles. Se reduce un poco la letra y los márgenes del párrafo | frontend/src/index.css | (este commit) |
 | 2026-12-15 | 002-youtube | RF-10: un comando de voz que llegaba mientras el reproductor de YouTube aún cargaba lanzaba un error (sus métodos aún no existen antes de onReady). Ahora el controlador solo usa el reproductor cuando está listo | frontend/src/youtube/player.ts, frontend/src/youtube/player.test.ts | (este commit) |
 | 2026-12-15 | 008-pantalla-unica | RNF-37 en el CI: en Linux la pantalla de inicio medía 730 px de alto (las fuentes son más anchas y cortan más líneas). Se reducen sus márgenes; las vistas se verificaron con letras 10 % más anchas | frontend/src/index.css | (este commit) |

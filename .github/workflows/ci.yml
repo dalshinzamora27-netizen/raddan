@@ -196,6 +196,7 @@ jobs:
     steps:
       - name: Sin secretos de Cloudflare, no se despliega
         if: env.CLOUDFLARE_API_TOKEN == ''
+        working-directory: . # without checkout, frontend/ does not exist
         run: echo "::notice::Faltan los secretos de Cloudflare; se omite el despliegue."
       - uses: actions/checkout@v5
         if: env.CLOUDFLARE_API_TOKEN != ''
