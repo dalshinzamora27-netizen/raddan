@@ -159,6 +159,11 @@ test('CA-25.10, RNF-43: on a phone everything goes in one column, without overla
   await page.setViewportSize({ width: 390, height: 844 })
   await mockLongContent(page)
   await startRaddan(page)
+  // The orb keeps its HUD and the 3D orbit on a phone; the examples sit still below it.
+  await expect(page.locator('.home .hud')).toBeVisible()
+  await expect(page.locator('.home .orbit-ring-outer')).toBeVisible()
+  await expectApart(page, '.home .orbit-center', '.home .orbit-hints')
+  await expectStageFits(page, 'home')
   await expectNoPageScroll(page, 'home')
   await expectNoSideOverflow(page, 'home')
   await expectApart(page, '.exchange .heard', '.exchange .reply')

@@ -95,3 +95,10 @@ para el acompañante, con el texto resumido. Cabe en 1280 × 720.
   (lo detectó la prueba E2E); por eso el video tiene un alto fijo de 16:9, con un máximo de 40vh.
 - **RNF-43:** prueba E2E en 390 × 844 que mide el ancho de la página y del escenario, y que el video no
   tape la lista ni el texto.
+- **Órbita en el teléfono:** una consulta de contenedor `(max-width: 48em) and (min-height: 24em)` (angosto
+  pero alto) vuelve a mostrar el HUD y el plano de la órbita con las lunas en la primera fila de la escena,
+  y deja los ejemplos quietos en la segunda. El orbe y la órbita usan `top`/`left: auto`, porque el 50 %
+  de escritorio, con `position: relative`, los corría a la derecha. Con letra más grande, el `em` crece y
+  vuelve la lista plana.
+- **Colores apagados en el teléfono:** `<meta name="color-scheme" content="dark">` evita que el modo
+  oscuro automático del navegador vuelva a pintar la página.

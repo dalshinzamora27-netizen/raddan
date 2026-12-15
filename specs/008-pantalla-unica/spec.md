@@ -54,8 +54,11 @@ depender de nadie que mueva la página por mí.
   lista plana, igual que en la versión 1.0.
 - **CA-25.10** *(v1.2)* En un teléfono (ventana de hasta 640 px de ancho), todo va en una sola columna: la
   barra superior ocupa una fila; "Escuché" y la respuesta de Raddan van uno debajo del otro; el video va
-  arriba y la lista o el texto debajo, sin que nada se encime ni se salga a los costados. La pantalla de
-  inicio para el acompañante puede desplazarse con el dedo.
+  arriba y la lista o el texto debajo, sin que nada se encime ni se salga a los costados. En espera, el
+  orbe conserva sus anillos y la órbita en 3D con sus lunas, y los ejemplos se muestran quietos debajo,
+  donde se pueden leer. La pantalla de inicio para el acompañante puede desplazarse con el dedo. La página
+  declara que ya es oscura, para que el navegador del teléfono no la vuelva a pintar con su propio modo
+  oscuro.
 - **CA-25.7** Los párrafos de más de 400 caracteres se dividen en fragmentos que terminan al final de una
   oración (o, si una sola oración es más larga, entre palabras). Cada fragmento se muestra y se lee como un
   párrafo, así cabe en la pantalla y no es demasiado largo para escucharlo de una vez.

@@ -14,3 +14,4 @@
 - [x] T-12 (v1.1) Entrada con profundidad de las tarjetas (CA-25.8)
 - [x] T-13 (v1.1) Capturas para aprobación del autor, pruebas E2E y axe en verde
 - [x] T-14 (v1.2) Diseño para teléfonos en una columna (CA-25.10), con prueba E2E en 390 × 844 (RNF-43)
+- [x] T-15 (v1.2) Órbita y HUD también en el teléfono, con los ejemplos quietos debajo; `color-scheme` para que el navegador no repinte la página
