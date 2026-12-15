@@ -3,8 +3,8 @@
 | Campo | Valor |
 |---|---|
 | Estado | Borrador |
-| Versión | 1.0 |
-| Fecha | 2026-12-07 |
+| Versión | 1.1 |
+| Fecha | 2026-12-15 |
 | Depende de | `specs/constitucion.md` |
 
 ## 1. Problema
@@ -74,6 +74,8 @@ Las funciones concretas van en specs propias:
 - **CA-03.4** Un orbe animado muestra el estado de Raddan (escuchando, pensando, hablando, en pausa) con color
   y movimiento distintos, siempre junto al texto del estado (nunca solo con color). Las animaciones se
   desactivan si el sistema pide reducir el movimiento, y el modo alto contraste quita los efectos visuales.
+  *(v1.1)* El tema visual es cian sobre un fondo casi negro con trazas de circuito, partículas que
+  titilan y estelas de luz; los textos mantienen el contraste AA de RNF-04.
 
 ### HU-04: Comandos del sistema
 **Como** usuario principal, **quiero** comandos básicos para manejar a Raddan,

@@ -10,3 +10,6 @@
 - [x] T-08 Comandos "baja" y "sube" en el frontend, con aviso en los bordes
 - [x] T-09 Prueba E2E de alto de pantalla (1280 × 720 y 1366 × 768) y de desplazamiento por voz
 - [x] T-10 Ajustar las pruebas E2E existentes al nuevo diseño y correr todas las pruebas
+- [x] T-11 (v1.1) Órbita 3D de los ejemplos en la vista de espera, con respaldo plano (CA-25.6, CA-25.9)
+- [x] T-12 (v1.1) Entrada con profundidad de las tarjetas (CA-25.8)
+- [x] T-13 (v1.1) Capturas para aprobación del autor, pruebas E2E y axe en verde

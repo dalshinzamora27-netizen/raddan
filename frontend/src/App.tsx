@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { type CSSProperties, useState } from 'react'
 import type { Session } from './api/http'
 import type { Video } from './commands/youtube'
 import { AccountView } from './components/AccountView'
@@ -127,19 +127,52 @@ function Results({
 }
 
 // Waiting view: the orb and four examples; the rest is asked by voice (spec 008, CA-25.6).
+const HINTS = [
+  '“Raddan, busca videos de cocina peruana”',
+  '“Raddan, ¿qué es la fotosíntesis?”',
+  '“Raddan, busca en internet buses a Lima”',
+  '“Raddan, ayuda”',
+]
+
+/**
+ * Waiting view (spec 008, CA-25.6 v1.1): the examples enter orbiting the orb in 3D and stop, so they can be
+ * read; only the decorative moons keep moving. index.css falls back to a flat list (CA-25.9).
+ */
 function Home({ status }: { status: Status }) {
   return (
     <section className="home" aria-label="Ejemplos de comandos">
-      <VoiceOrb status={status} />
-      <p>
+      <p className="home-intro">
         Di <strong>“Raddan”</strong> y luego tu pedido. Por ejemplo:
       </p>
-      <ul className="hints">
-        <li>“Raddan, busca videos de cocina peruana”</li>
-        <li>“Raddan, ¿qué es la fotosíntesis?”</li>
-        <li>“Raddan, busca en internet horarios de buses a Lima”</li>
-        <li>“Raddan, ayuda”</li>
-      </ul>
+      <div className="orbit-scene">
+        <div className="orbit-plane orbit-decor" aria-hidden="true">
+          <span className="orbit-ring orbit-ring-inner" />
+          <span className="orbit-ring orbit-ring-outer" />
+          <span className="orbit-moons">
+            <span className="moon moon-1" />
+            <span className="moon moon-2" />
+            <span className="moon moon-3" />
+          </span>
+        </div>
+        <div className="orbit-center">
+          <div className={`hud hud-${status}`} aria-hidden="true">
+            <span className="hud-gyro hud-gyro-1" />
+            <span className="hud-gyro hud-gyro-2" />
+            <span className="hud-ring hud-ticks" />
+            <span className="hud-ring hud-segments" />
+            <span className="hud-ring hud-arc" />
+            <span className="hud-ring hud-inner" />
+          </div>
+          <VoiceOrb status={status} />
+        </div>
+        <ul className="hints orbit-plane orbit-hints">
+          {HINTS.map((hint, i) => (
+            <li key={hint} style={{ '--a': `${i * 90}deg` } as CSSProperties}>
+              <span>{hint}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   )
 }

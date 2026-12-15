@@ -62,3 +62,23 @@ para el acompañante, con el texto resumido. Cabe en 1280 × 720.
 | `services/assistant/tests/test_llm_catalog.py` | RF-34 (catálogo de la IA) |
 | `frontend/src/commands/web.test.ts` | RF-35 (contexto de favoritos) |
 | `frontend/e2e/layout.e2e.ts` | CA-25.1 a CA-25.5, RNF-37, RNF-38, CA-26.3 |
+
+## 6. Versión 1.1: órbita en 3D, HUD y entrada con profundidad
+
+- **Órbita (CA-25.6):** la escena tiene `perspective`; un plano inclinado (`rotateX`) lleva los anillos, las
+  lunas y los cuatro ejemplos. Cada ejemplo gira en sentido contrario al plano con el mismo tiempo, así
+  siempre mira de frente. Entran girando 4,5 s y se detienen (WCAG 2.2.2); solo las lunas siguen.
+- **HUD alrededor del orbe:** anillos con marcas (`repeating-conic-gradient` recortado con `mask`),
+  segmentos, un arco de color que acelera mientras Raddan piensa y dos anillos que giran en 3D. Todo con
+  `aria-hidden`: el estado ya se anuncia en texto.
+- **Tamaños desde la vista:** `.home` es un contenedor (`container: size`); el radio de la órbita y el
+  tamaño del HUD salen de `cqw`/`cqh`, así cabe en 1280 × 720 y en 1366 × 768 sin desplazamiento.
+- **Respaldo plano (CA-25.9):** una consulta de contenedor en `em` (que crecen con la letra) vuelve a la
+  lista plana con letra grande o ventana angosta; también con alto contraste. Con "reducir movimiento" no
+  hay animaciones.
+- **Hallazgos al implementar:** una opacidad animada en el plano obliga a Chrome a aplanar el 3D (los
+  textos se inclinaban); un fondo con `background-attachment: fixed` pintaba recuadros oscuros detrás de
+  las capas 3D; y mientras giran, Chrome cuenta las capas 3D más grandes de lo que se ven, por eso la
+  escena usa `overflow: clip` (la prueba de alto de pantalla lo detectó).
+- **Tarjetas (CA-25.8):** animación `card-in` con `translateZ` y retraso por posición (`--i` desde
+  `nth-child`), con `fill-mode: backwards` para no pisar el `hover`.

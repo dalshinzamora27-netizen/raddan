@@ -1,14 +1,14 @@
 /* Accessible theme: WCAG 2.1 AA contrast, minimum 20 px text (spec 001, RNF-04). */
 :root {
-  --bg: #07051a;
-  --surface: rgba(22, 16, 46, 0.78);
-  --border: #3d3170;
-  --text: #f5f3ff;
-  --muted: #c9bff0;
-  --accent: #b69cff;
-  --accent-strong: #8b5cf6;
+  --bg: #01090d;
+  --surface: rgba(3, 24, 32, 0.8);
+  --border: #0f4d5c;
+  --text: #e8fcff;
+  --muted: #a7dbe6;
+  --accent: #38d9f5;
+  --accent-strong: #06b6d4;
   --cyan: #67e8f9;
-  --glow: rgba(139, 92, 246, 0.35);
+  --glow: rgba(34, 211, 238, 0.35);
   --ok: #4ade80;
   --warn: #fbbf24;
   --info: #60a5fa;
@@ -17,7 +17,6 @@
   font-size: 20px;
   line-height: 1.5;
   color: var(--text);
-  background: var(--bg);
   color-scheme: dark;
 }
 
@@ -30,17 +29,79 @@ input {
   font-family: inherit;
 }
 
+/* Background (spec 001, CA-03.4 v1.1): deep cyan glow, circuit traces, twinkling particles and light
+   streaks. On the root, so the decorative layers of body::before/::after can sit between it and the content.
+   Not "fixed": the main screen never scrolls (spec 008), and a fixed background makes Chrome paint dark boxes
+   behind 3D layers (CA-25.6 v1.1). */
+:root {
+  background:
+    radial-gradient(70rem 45rem at 50% 45%, rgba(8, 145, 178, 0.22), transparent 65%),
+    radial-gradient(40rem 30rem at 0% 0%, rgba(8, 145, 178, 0.3), transparent 60%),
+    radial-gradient(40rem 30rem at 100% 100%, rgba(34, 211, 238, 0.14), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' fill='none' stroke='%2322d3ee' stroke-opacity='.13' stroke-width='1.2'%3E%3Cpath d='M0 46h84l22 22h92l26-26h136M0 150h40l22-22h70l18 18h96l22-22h92M48 360v-64l22-22v-80M138 360v-42l-22-22v-46M226 0v56l22 22v70l-22 22v48M292 360v-98l30-30h38M360 286h-52M300 0v28l-20 20'/%3E%3Cg fill='%2322d3ee' fill-opacity='.4' stroke='none'%3E%3Ccircle cx='198' cy='68' r='3'/%3E%3Ccircle cx='70' cy='194' r='3'/%3E%3Ccircle cx='116' cy='250' r='3'/%3E%3Ccircle cx='226' cy='218' r='3'/%3E%3Ccircle cx='308' cy='286' r='3'/%3E%3Ccircle cx='132' cy='128' r='2.5'/%3E%3Ccircle cx='280' cy='48' r='2.5'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 360px 360px,
+    var(--bg);
+}
+
 body {
   margin: 0;
   min-height: 100vh;
-  /* Deep space: two soft nebulae and a faint grid, fixed behind the content. */
+}
+
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Particles: small glowing dots on two tiles of different sizes, so they never look like a grid. */
+body::before {
   background:
-    radial-gradient(60rem 40rem at 10% -10%, rgba(139, 92, 246, 0.28), transparent 60%),
-    radial-gradient(50rem 35rem at 110% 20%, rgba(34, 211, 238, 0.16), transparent 60%),
-    linear-gradient(rgba(182, 156, 255, 0.05) 1px, transparent 1px) 0 0 / 48px 48px,
-    linear-gradient(90deg, rgba(182, 156, 255, 0.05) 1px, transparent 1px) 0 0 / 48px 48px,
-    var(--bg);
-  background-attachment: fixed;
+    radial-gradient(circle, rgba(165, 243, 252, 0.9) 0 1.5px, transparent 2.5px) 40px 60px / 420px 300px,
+    radial-gradient(circle, rgba(34, 211, 238, 0.8) 0 1px, transparent 2px) 210px 170px / 420px 300px,
+    radial-gradient(circle, rgba(34, 211, 238, 0.7) 0 1.5px, transparent 2.5px) 120px 20px / 530px 370px,
+    radial-gradient(circle, rgba(165, 243, 252, 0.6) 0 1px, transparent 2px) 380px 250px / 530px 370px;
+  animation: twinkle 7s ease-in-out infinite alternate;
+}
+
+/* Light streaks crossing slowly, like data on a wire. */
+body::after {
+  background:
+    linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.55), transparent) -40% 31% / 35% 1px no-repeat,
+    linear-gradient(90deg, transparent, rgba(165, 243, 252, 0.45), transparent) 140% 74% / 25% 1px no-repeat;
+  animation: streaks 14s linear infinite;
+}
+
+@keyframes twinkle {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes streaks {
+  from {
+    background-position: -40% 31%, 140% 74%;
+  }
+  to {
+    background-position: 140% 31%, -40% 74%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after {
+    animation: none;
+  }
+}
+
+.alto-contraste body::before,
+.alto-contraste body::after {
+  display: none;
 }
 
 :focus-visible {
@@ -68,7 +129,7 @@ body {
   font-size: 4rem;
   font-weight: 800;
   letter-spacing: 0.04em;
-  background: linear-gradient(90deg, var(--cyan), var(--accent) 45%, #f0abfc);
+  background: linear-gradient(90deg, var(--cyan), var(--accent) 45%, #a5f3fc);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -111,7 +172,7 @@ body {
   padding: 1.25rem;
   font-size: 1.6rem;
   font-weight: 700;
-  color: #0f0b1a;
+  color: #01121a;
   background: var(--accent);
   border: none;
   border-radius: 1rem;
@@ -119,7 +180,7 @@ body {
 }
 
 .primary:hover {
-  background: #cbb8ff;
+  background: #a5f3fc;
 }
 
 .primary:not(.inline) {
@@ -315,7 +376,7 @@ body {
   height: 3rem;
   font-size: 1.6rem;
   font-weight: 800;
-  color: #0f0b1a;
+  color: #01121a;
   background: var(--accent);
   border-radius: 50%;
 }
@@ -339,7 +400,7 @@ body {
   font-size: 2.2rem;
   font-weight: 800;
   color: var(--text);
-  background: rgba(15, 11, 26, 0.94);
+  background: rgba(1, 14, 19, 0.94);
   border: none;
   cursor: pointer;
 }
@@ -804,8 +865,8 @@ body {
 .reply {
   border-color: transparent !important;
   background:
-    linear-gradient(#150f2e, #150f2e) padding-box,
-    linear-gradient(90deg, var(--cyan), var(--accent-strong), #f0abfc) border-box !important;
+    linear-gradient(#031820, #031820) padding-box,
+    linear-gradient(90deg, var(--cyan), var(--accent-strong), #a5f3fc) border-box !important;
   box-shadow: 0 0 2.5rem var(--glow) !important;
 }
 
@@ -1047,12 +1108,15 @@ body {
   margin: 0;
 }
 
-/* Waiting view (CA-25.6). */
+/* Waiting view (CA-25.6 v1.1): the examples orbit the orb in 3D. Sizes come from the view itself
+   (container units), so the orbit always fits the stage. */
 .home {
+  container: home / size;
   display: grid;
-  place-content: center;
+  grid-template-rows: auto minmax(0, 1fr);
   justify-items: center;
-  gap: 1rem;
+  gap: 0.5rem;
+  min-height: 0;
   text-align: center;
   color: var(--muted);
 }
@@ -1062,9 +1126,383 @@ body {
 }
 
 .home .orb-large {
-  width: 9rem;
-  height: 9rem;
+  width: min(9rem, calc(var(--hud, 9rem) * 0.56));
+  height: min(9rem, calc(var(--hud, 9rem) * 0.56));
   margin-bottom: 0;
+}
+
+.orbit-scene {
+  /* Horizontal radius from the width; the tilt sets the vertical gap left for the HUD and the orb. */
+  --r: min(29cqw, 80cqh);
+  --tilt: 65deg;
+  --hud: min(11rem, calc(var(--r) * 0.6));
+  position: relative;
+  width: 100%;
+  height: 100%;
+  perspective: 1800px;
+  perspective-origin: 50% 35%;
+  /* While spinning, Chrome counts the 3D layers as bigger than they look and the stage would scroll
+     (RNF-37). Nothing visible goes past the scene, so it is clipped; the flat list below does not clip. */
+  overflow: clip;
+  /* Flat on purpose: each plane is 3D on its own and the orb stays out of the 3D sorting, which avoids
+     rendering artifacts. They never overlap on screen, so painting order (rings, orb, examples) is enough. */
+}
+
+.orbit-center,
+.orbit-plane {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform-style: preserve-3d;
+}
+
+.orbit-center {
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+}
+
+.orbit-center > .orb {
+  position: relative;
+  z-index: 1;
+}
+
+/* HUD around the orb (CA-25.6 v1.1): decorative rings only, no text. Sized from the orbit, so the
+   examples never touch it. */
+.hud {
+  position: absolute;
+  width: var(--hud);
+  height: var(--hud);
+  perspective: 700px;
+}
+
+.hud-ring,
+.hud-gyro {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+/* Dial marks: a conic pattern cut to a thin ring with a radial mask. */
+.hud-ticks {
+  background: repeating-conic-gradient(rgba(103, 232, 249, 0.85) 0 1.2deg, transparent 1.2deg 6deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 86%, #000 87% 95%, transparent 96%);
+  mask: radial-gradient(closest-side, transparent 86%, #000 87% 95%, transparent 96%);
+  animation: orbit-spin 60s linear infinite;
+}
+
+.hud-segments {
+  inset: 9%;
+  background: conic-gradient(
+    rgba(103, 232, 249, 0.55) 0 48deg, transparent 48deg 64deg,
+    rgba(103, 232, 249, 0.55) 64deg 150deg, transparent 150deg 196deg,
+    rgba(103, 232, 249, 0.55) 196deg 286deg, transparent 286deg 300deg,
+    rgba(103, 232, 249, 0.55) 300deg 342deg, transparent 342deg
+  );
+  -webkit-mask: radial-gradient(closest-side, transparent 88%, #000 89% 99%, transparent 100%);
+  mask: radial-gradient(closest-side, transparent 88%, #000 89% 99%, transparent 100%);
+  animation: orbit-spin 40s linear infinite reverse;
+}
+
+/* The coloured arc says what Raddan is doing: faster while thinking. */
+.hud-arc {
+  inset: -4%;
+  background: conic-gradient(transparent 0 290deg, #ff5d73 300deg 340deg, transparent 350deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 93%, #000 94% 99%, transparent 100%);
+  mask: radial-gradient(closest-side, transparent 93%, #000 94% 99%, transparent 100%);
+  filter: drop-shadow(0 0 6px #ff5d73);
+  animation: orbit-spin 9s linear infinite;
+}
+
+.hud-thinking .hud-arc {
+  animation-duration: 1.4s;
+}
+
+.hud-speaking .hud-arc {
+  animation-duration: 4s;
+}
+
+.hud-inner {
+  inset: 22%;
+  border: 1px dashed rgba(45, 212, 191, 0.5);
+  animation: orbit-spin 30s linear infinite;
+}
+
+/* Two rings turning in 3D around the orb, like a gyroscope. */
+.hud-gyro {
+  inset: 6%;
+  border: 2px solid rgba(103, 232, 249, 0.45);
+  box-shadow: 0 0 1rem rgba(103, 232, 249, 0.3);
+  animation: hud-gyro 14s linear infinite;
+}
+
+.hud-gyro-2 {
+  inset: 14%;
+  border-color: rgba(45, 212, 191, 0.5);
+  box-shadow: 0 0 1rem rgba(45, 212, 191, 0.3);
+  animation-duration: 19s;
+  animation-direction: reverse;
+  --gyro-tilt: 64deg;
+}
+
+@keyframes hud-gyro {
+  from {
+    transform: rotateZ(25deg) rotateX(var(--gyro-tilt, 74deg)) rotateZ(0deg);
+  }
+  to {
+    transform: rotateZ(25deg) rotateX(var(--gyro-tilt, 74deg)) rotateZ(360deg);
+  }
+}
+
+.orbit-plane {
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  transform: rotateX(var(--tilt));
+}
+
+.orbit-ring {
+  position: absolute;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.orbit-ring-outer {
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  border: 2px solid rgba(103, 232, 249, 0.35);
+  box-shadow: 0 0 2rem rgba(103, 232, 249, 0.25), inset 0 0 2rem rgba(45, 212, 191, 0.2);
+}
+
+.orbit-ring-inner {
+  width: calc(var(--r) * 1.3);
+  height: calc(var(--r) * 1.3);
+  border: 1px dashed rgba(45, 212, 191, 0.45);
+}
+
+/* Decorative moons: the only thing that keeps moving (no text, CA-25.6). */
+.orbit-moons {
+  position: absolute;
+  transform-style: preserve-3d;
+  animation: orbit-spin 24s linear infinite;
+}
+
+.moon {
+  position: absolute;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin: -0.35rem 0 0 -0.35rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff, var(--cyan) 55%, transparent 70%);
+  box-shadow: 0 0 1rem var(--cyan);
+}
+
+.moon-1 {
+  transform: rotate(20deg) translateX(var(--r));
+}
+
+.moon-2 {
+  width: 0.5rem;
+  height: 0.5rem;
+  transform: rotate(150deg) translateX(calc(var(--r) * 0.65));
+  background: radial-gradient(circle at 35% 35%, #fff, var(--accent) 55%, transparent 70%);
+  box-shadow: 0 0 1rem var(--accent);
+}
+
+.moon-3 {
+  transform: rotate(260deg) translateX(var(--r));
+}
+
+/* The examples: each one sits on the orbit and always faces the viewer ("billboard"). */
+.orbit-hints {
+  list-style: none;
+  animation: orbit-in 4.5s cubic-bezier(0.2, 0.7, 0.25, 1) both;
+}
+
+.orbit-hints li {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform-style: preserve-3d;
+  transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a)));
+}
+
+.orbit-hints li span {
+  position: absolute;
+  display: block;
+  max-width: 38cqw;
+  padding: 0.55rem 1.1rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text);
+  background: rgba(2, 20, 28, 0.85);
+  border: 2px solid rgba(103, 232, 249, 0.45);
+  border-radius: 999px;
+  box-shadow: 0 0 1.5rem rgba(103, 232, 249, 0.25);
+  transform-origin: 0 0;
+  transform: rotateX(calc(-1 * var(--tilt))) translate(-50%, -50%);
+  animation: orbit-in-face 4.5s cubic-bezier(0.2, 0.7, 0.25, 1) both;
+}
+
+@keyframes orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Plane and labels turn in opposite directions with the same timing, so the text never tilts. */
+/* No opacity here: an animated opacity on the plane makes Chrome flatten the 3D (the labels would tilt). */
+@keyframes orbit-in {
+  from {
+    transform: rotateX(var(--tilt)) rotate(-300deg);
+  }
+  to {
+    transform: rotateX(var(--tilt)) rotate(0deg);
+  }
+}
+
+@keyframes orbit-in-face {
+  from {
+    opacity: 0;
+    transform: rotate(300deg) rotateX(calc(-1 * var(--tilt))) translate(-50%, -50%);
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    transform: rotate(0deg) rotateX(calc(-1 * var(--tilt))) translate(-50%, -50%);
+  }
+}
+
+/* CA-25.9: flat list when the orbit does not fit (larger text or narrow window: em follows the text size). */
+@container home (max-width: 48em) or (max-height: 22em) {
+  .orbit-scene {
+    display: grid;
+    /* "safe": if it does not fit, it starts at the top, where "sube" can reach it (RNF-38). */
+    align-content: safe center;
+    overflow: visible;
+    justify-items: center;
+    gap: 1rem;
+    perspective: none;
+  }
+
+  .orbit-center,
+  .orbit-plane,
+  .orbit-hints li,
+  .orbit-hints li span {
+    position: static;
+    transform: none;
+    animation: none;
+  }
+
+  .orbit-decor,
+  .hud {
+    display: none;
+  }
+
+  .orbit-hints {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    width: auto;
+    height: auto;
+  }
+
+  .orbit-hints li span {
+    max-width: none;
+    white-space: normal;
+  }
+}
+
+/* CA-25.8: cards come out of the screen one after another (--i is set per card). */
+.app .results,
+.app .web-results,
+.app .favorites {
+  perspective: 1200px;
+}
+
+.app .result,
+.app .web-result,
+.app .favorite {
+  /* backwards, not both: once in place, hover and "is-current" keep their own transform. */
+  animation: card-in 0.5s cubic-bezier(0.2, 0.7, 0.25, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+:is(.results, .web-results, .favorites) > li:nth-child(2) { --i: 1; }
+:is(.results, .web-results, .favorites) > li:nth-child(3) { --i: 2; }
+:is(.results, .web-results, .favorites) > li:nth-child(4) { --i: 3; }
+:is(.results, .web-results, .favorites) > li:nth-child(5) { --i: 4; }
+:is(.results, .web-results, .favorites) > li:nth-child(n + 6) { --i: 5; }
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateZ(-160px) rotateX(18deg) translateY(1.5rem);
+  }
+}
+
+/* CA-25.9: no motion when the system asks for it, and a flat look in high contrast. */
+@media (prefers-reduced-motion: reduce) {
+  .hud-ring,
+  .hud-gyro,
+  .orbit-moons,
+  .orbit-hints,
+  .orbit-hints li span,
+  .app .result,
+  .app .web-result,
+  .app .favorite {
+    animation: none !important;
+  }
+
+}
+
+/* High contrast: the flat list of version 1.0, with no motion (CA-25.9). */
+.alto-contraste .orbit-decor,
+.alto-contraste .hud {
+  display: none;
+}
+
+.alto-contraste .orbit-scene {
+  display: grid;
+  align-content: safe center;
+  overflow: visible;
+  justify-items: center;
+  perspective: none;
+}
+
+.alto-contraste .orbit-center,
+.alto-contraste .orbit-plane,
+.alto-contraste .orbit-hints li,
+.alto-contraste .orbit-hints li span {
+  position: static;
+  transform: none;
+  animation: none;
+}
+
+.alto-contraste .orbit-hints {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  width: auto;
+  height: auto;
+}
+
+.alto-contraste .orbit-hints li span {
+  max-width: none;
+  white-space: normal;
+}
+
+.alto-contraste .orbit-hints li span {
+  color: #fff;
+  background: #000;
+  border-color: #ffe600;
+  box-shadow: none;
 }
 
 /* Video results: five cards in one row at the normal text size; fewer, wider ones when the text is larger. */

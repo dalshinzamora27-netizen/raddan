@@ -3,8 +3,8 @@
 | Campo | Valor |
 |---|---|
 | Estado | Implementada |
-| Versión | 1.0 |
-| Fecha | 2026-12-09 |
+| Versión | 1.1 |
+| Fecha | 2026-12-14 |
 | Depende de | `specs/constitucion.md` (principio 3), specs 001 a 004 (pantallas y comandos), spec 006 (pruebas E2E) |
 
 ## 1. Problema
@@ -42,7 +42,16 @@ depender de nadie que mueva la página por mí.
 - **CA-25.5** Los favoritos aparecen en el escenario al pedirlos ("mis favoritos"). Mientras están en
   pantalla, "abre el tercero" abre el favorito 3.
 - **CA-25.6** La vista de espera muestra el orbe y cuatro ejemplos de comandos. La lista completa se pide
-  por voz ("ayuda") y el historial, con "¿qué hice hoy?".
+  por voz ("ayuda") y el historial, con "¿qué hice hoy?". *(v1.1)* Los ejemplos se muestran en una
+  **órbita en 3D** alrededor del orbe: entran girando y **se detienen en menos de 5 s** para poder leerlos
+  (WCAG 2.2.2); solo siguen girando pequeñas lunas decorativas, sin texto. Alrededor del orbe hay anillos
+  decorativos de estilo HUD (marcas, segmentos, un arco de color y dos anillos que giran en 3D); el arco
+  gira más rápido mientras Raddan piensa.
+- **CA-25.8** *(v1.1)* Las tarjetas de resultados, de internet y de favoritos aparecen con profundidad, una
+  tras otra, en menos de 1 s.
+- **CA-25.9** *(v1.1)* Con "reducir movimiento" activado en el sistema no hay animaciones; con alto
+  contraste, o si la órbita no cabe (letra grande o ventana angosta), los ejemplos se muestran como una
+  lista plana, igual que en la versión 1.0.
 - **CA-25.7** Los párrafos de más de 400 caracteres se dividen en fragmentos que terminan al final de una
   oración (o, si una sola oración es más larga, entre palabras). Cada fragmento se muestra y se lee como un
   párrafo, así cabe en la pantalla y no es demasiado largo para escucharlo de una vez.
