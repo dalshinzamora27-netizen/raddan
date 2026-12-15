@@ -22,26 +22,41 @@ docker compose --profile publico up -d
 Test-Paso 'docker compose up'
 
 Write-Host '2/4 Esperando la dirección del túnel...' -ForegroundColor Cyan
-$url = $null
-for ($i = 0; $i -lt 45 -and -not $url; $i++) {
-    $logs = (docker compose logs tunnel 2>&1) | Out-String
-    $encontradas = [regex]::Matches($logs, 'https://[a-z0-9-]+\.trycloudflare\.com')
-    # La última es la del arranque actual: los logs conservan las de arranques anteriores.
-    if ($encontradas.Count -gt 0) { $url = $encontradas[$encontradas.Count - 1].Value } else { Start-Sleep -Seconds 2 }
-}
-if (-not $url) { throw 'El túnel no mostró su dirección. Revisa: docker compose logs tunnel' }
 
-# Un túnel nuevo tarda unos segundos en ser visible en internet.
-$listo = $false
-for ($i = 0; $i -lt 30 -and -not $listo; $i++) {
-    try {
-        $respuesta = Invoke-WebRequest -Uri "$url/health" -UseBasicParsing -TimeoutSec 10
-        $listo = $respuesta.StatusCode -eq 200
-    } catch {
-        Start-Sleep -Seconds 3
+function Get-DireccionTunel {
+    for ($i = 0; $i -lt 45; $i++) {
+        $logs = (docker compose logs tunnel 2>&1) | Out-String
+        $encontradas = [regex]::Matches($logs, 'https://[a-z0-9-]+\.trycloudflare\.com')
+        # La última es la del arranque actual: los logs conservan las de arranques anteriores.
+        if ($encontradas.Count -gt 0) { return $encontradas[$encontradas.Count - 1].Value }
+        Start-Sleep -Seconds 2
     }
+    throw 'El túnel no mostró su dirección. Revisa: docker compose logs tunnel'
 }
-if (-not $listo) { throw "El backend no responde a través del túnel ($url)." }
+
+function Test-Backend([string]$Direccion, [int]$Intentos) {
+    # Un túnel nuevo tarda unos segundos en ser visible en internet.
+    for ($i = 0; $i -lt $Intentos; $i++) {
+        try {
+            if ((Invoke-WebRequest -Uri "$Direccion/health" -UseBasicParsing -TimeoutSec 10).StatusCode -eq 200) { return $true }
+        } catch {
+            Start-Sleep -Seconds 3
+        }
+    }
+    return $false
+}
+
+$url = Get-DireccionTunel
+if (-not (Test-Backend $url 10)) {
+    # Si el backend se recreó (por ejemplo, tras reiniciar Docker Desktop), el túnel viejo pierde la
+    # conexión con el balanceador. Se recrea (no basta "restart": conserva el túnel viejo) y se lee la
+    # dirección nueva en sus logs, que empiezan vacíos.
+    Write-Host '    El túnel no llega al backend; recreándolo...'
+    docker compose --profile publico up -d --force-recreate tunnel 2>&1 | Out-Null
+    Test-Paso 'docker compose up --force-recreate tunnel'
+    $url = Get-DireccionTunel
+    if (-not (Test-Backend $url 30)) { throw "El backend no responde a través del túnel ($url)." }
+}
 Write-Host "    Túnel listo: $url"
 
 Write-Host '3/4 Configurando la dirección del backend en Cloudflare Pages...' -ForegroundColor Cyan
