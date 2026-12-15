@@ -16,6 +16,8 @@ test('sign up, favorites, high contrast and metrics (HU-13 to HU-17)', async ({ 
   await page.getByLabel(/Contraseña/).fill('contrasena-segura-123')
   await page.getByRole('button', { name: 'Crear cuenta', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Prueba E2E' })).toBeVisible()
+  // The greeting comes after the preferences load: wait for it, or it joins the next answer.
+  await page.waitForFunction(() => window.__raddan.spoken.some((t) => t.startsWith('Sesión iniciada')))
 
   // HU-15: favorites, by voice.
   expect(await ask(page, 'Raddan, mis favoritos')).toBe(ACC_MESSAGES.noFavorites)
