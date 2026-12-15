@@ -1765,7 +1765,8 @@ body::after {
   max-width: 1200px;
   min-height: 100vh;
   min-height: 100dvh;
-  padding: 1.5rem;
+  /* Tight vertical spacing: Linux fonts are wider and wrap more lines (found in CI). */
+  padding: 0.75rem 1.5rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
   align-items: center;
@@ -1780,16 +1781,21 @@ body::after {
 
 .setup .card {
   margin: 0;
-  padding: 1.5rem 1.75rem;
+  padding: 1.1rem 1.75rem;
+}
+
+.setup .card h2 {
+  margin-top: 0;
 }
 
 .setup .card p {
-  margin: 0.6rem 0;
+  margin: 0.45rem 0;
+  line-height: 1.4;
 }
 
 .setup .primary {
-  margin-top: 1rem;
-  padding: 1rem;
+  margin-top: 0.75rem;
+  padding: 0.85rem;
 }
 
 @media (max-width: 900px) {
